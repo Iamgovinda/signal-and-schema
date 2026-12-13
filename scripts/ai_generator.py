@@ -521,6 +521,9 @@ Before calling a change complete, review the output as a user would. Check the t
 
 
 def _parse_json_response(text: str) -> dict[str, Any]:
+    if not isinstance(text, str) or not text.strip():
+        raise AIError("AI provider returned an empty or non-text response.")
+
     cleaned = text.strip()
     cleaned = re.sub(r"^```(?:json)?\s*", "", cleaned)
     cleaned = re.sub(r"\s*```$", "", cleaned)
