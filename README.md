@@ -19,7 +19,7 @@ Build the static site with `npm run build`; preview it with `npm run preview`. S
 
 ## AI publishing pipeline
 
-The default provider is Gemini (`gemini-2.5-flash`). Set `GEMINI_API_KEY` in `.env` for local runs. OpenAI-compatible providers can be selected with `AI_PROVIDER=openai`, `AI_MODEL`, and `OPENAI_API_KEY`. `mock` uses a fixed fixture and is restricted to dry runs.
+The default provider is Gemini (`gemini-2.5-flash`). Set `GEMINI_API_KEY` in `.env` for local runs. OpenAI-compatible providers can be selected locally with `AI_PROVIDER=openai`, `AI_MODEL`, and `OPENAI_API_KEY`. `mock` uses a fixed fixture and is restricted to dry runs.
 
 ```powershell
 python -m scripts.publish --mode dry-run --provider mock
@@ -36,7 +36,7 @@ Research depends on source sites being reachable from the runner. The pipeline r
 The workflow at `.github/workflows/daily-blog.yml` runs at 07:00 Nepal Time (`01:15 UTC`) and supports manual runs. It serializes runs, generates and validates the article, commits content/history with the Actions bot, builds the site, deploys Pages, and sends a success notification only after deployment succeeds. Failures in generation, validation, commit, build, or deployment trigger a failure notification when Gmail secrets are available.
 
 1. Push this repository to GitHub and set the repository's Pages source to **GitHub Actions**.
-2. In **Settings → Secrets and variables → Actions**, add `GEMINI_API_KEY` (or `OPENAI_API_KEY`) as a secret.
+2. Create a Gemini API key in [Google AI Studio](https://aistudio.google.com/apikey) using a project on the free tier. Do not link Cloud Billing or add paid credits if you want to keep usage at $0. In **Settings → Secrets and variables → Actions**, add it as a repository secret named `GEMINI_API_KEY`. Never commit the key or paste it into chat.
 3. Add `GMAIL_SENDER`, `GMAIL_APP_PASSWORD`, and `GMAIL_RECIPIENT` as secrets to enable email.
 4. Optionally set `SITE_URL` and `BASE_PATH` as Actions variables if deploying somewhere other than the configured project page.
 5. Enable Actions and run **Daily AI blog → Run workflow** once with automatic mode to verify the setup.
@@ -50,8 +50,8 @@ Enable 2-Step Verification on the Gmail account, create an App Password in Googl
 ## Cost and limits
 
 - GitHub Pages and GitHub Actions are available at no charge for eligible public repositories, subject to GitHub's current usage and storage limits.
-- The workflow makes one model request per generation attempt plus a small number of source fetches. Validation retries can request additional generations.
-- Gemini and other providers can change free-tier availability, quotas, regional access, and pricing. Check the provider's current billing console before enabling a scheduled workflow; API usage is not assumed to be free.
+- Gemini 2.5 Flash input and output are listed as free of charge on Google's free tier. The account/project must be eligible and must remain unlinked from Cloud Billing; free-tier quotas still apply. With no billing attached, over-quota requests fail instead of switching to paid usage. See [Gemini API pricing](https://ai.google.dev/gemini-api/docs/pricing) and [API key setup](https://ai.google.dev/gemini-api/docs/get-started).
+- The workflow caps output at 8,192 tokens, retries transient API errors once, and allows one validation rewrite. It fetches source pages directly and does not enable Gemini Search grounding. Free-tier availability, quotas, model access, and data-use terms can change; verify the project remains on the free tier. Google's pricing page says free-tier content may be used to improve its products.
 - GitHub Actions minutes, private repository limits, and API provider charges depend on the account and current plan. Disable the schedule if usage or costs exceed your limits.
 - Gmail SMTP with an App Password has no separate per-email fee, but is subject to Google account and sending limits.
 
