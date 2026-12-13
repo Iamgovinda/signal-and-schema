@@ -1,0 +1,74 @@
+# Signal & Schema
+
+A personal technical blog by Gobinda Prasad Jamakatel, built with Astro and hosted on GitHub Pages. A Python pipeline researches a topic, generates and validates one article, records topic history, commits it, deploys the site, and can send Gmail notifications.
+
+## Local development
+
+Requirements: Node.js 22+, Python 3.10+, and npm.
+
+```powershell
+npm ci
+python -m venv .venv
+.\.venv\Scripts\Activate.ps1
+python -m pip install -r requirements.txt
+Copy-Item .env.example .env
+npm run dev
+```
+
+Build the static site with `npm run build`; preview it with `npm run preview`. Set `SITE_URL` and `BASE_PATH` for your deployment target. The current project site uses `https://iamgovinda.github.io` and `/signal-and-schema`.
+
+## AI publishing pipeline
+
+The default provider is Gemini (`gemini-2.5-flash`). Set `GEMINI_API_KEY` in `.env` for local runs. OpenAI-compatible providers can be selected with `AI_PROVIDER=openai`, `AI_MODEL`, and `OPENAI_API_KEY`. `mock` uses a fixed fixture and is restricted to dry runs.
+
+```powershell
+python -m scripts.publish --mode dry-run --provider mock
+python -m scripts.publish --mode automatic
+python -m scripts.content_validator --all
+```
+
+The generator rotates through configured categories, avoids titles and topic keys already in `data/topic_history.json`, researches configured official documentation domains and Wikipedia, checks metadata, references, length, code, and repeated content, and writes a JSON run report under `reports/`. Failed validation stops before an article is written. A date with an existing post is treated as already published. Approval mode writes to `drafts/`; run `python -m scripts.publish --approve <slug>` to revalidate and promote a draft.
+
+Research depends on source sites being reachable from the runner. The pipeline refuses a real publication when it cannot gather usable source material. Generated citations are restricted to fetched sources; automated checks reduce common errors but do not replace an engineering review of technical claims.
+
+## GitHub Pages and scheduled publishing
+
+The workflow at `.github/workflows/daily-blog.yml` runs at 07:00 Nepal Time (`01:15 UTC`) and supports manual runs. It serializes runs, generates and validates the article, commits content/history with the Actions bot, builds the site, deploys Pages, and sends a success notification only after deployment succeeds. Failures in generation, validation, commit, build, or deployment trigger a failure notification when Gmail secrets are available.
+
+1. Push this repository to GitHub and set the repository's Pages source to **GitHub Actions**.
+2. In **Settings → Secrets and variables → Actions**, add `GEMINI_API_KEY` (or `OPENAI_API_KEY`) as a secret.
+3. Add `GMAIL_SENDER`, `GMAIL_APP_PASSWORD`, and `GMAIL_RECIPIENT` as secrets to enable email.
+4. Optionally set `SITE_URL` and `BASE_PATH` as Actions variables if deploying somewhere other than the configured project page.
+5. Enable Actions and run **Daily AI blog → Run workflow** once with automatic mode to verify the setup.
+
+The workflow requires repository Actions permissions to write contents and Pages deployment permissions. It does not require a personal access token: `GITHUB_TOKEN` is used with the workflow's scoped permissions. The schedule runs from the repository's default branch. For human review, manually run the workflow in `approval` mode; it stores and emails a draft without deploying. To publish that draft, run it again in `approve` mode and enter the draft slug.
+
+## Gmail App Password
+
+Enable 2-Step Verification on the Gmail account, create an App Password in Google Account security settings, and store that value as `GMAIL_APP_PASSWORD`. Do not use your normal account password or commit credentials. The sender and recipient addresses belong in `GMAIL_SENDER` and `GMAIL_RECIPIENT`. When credentials are missing, notifications are skipped with a log message and do not change publication status. SMTP delivery uses TLS on port 465. Delivery failures are logged without exposing credentials and do not trigger a second publication.
+
+## Cost and limits
+
+- GitHub Pages and GitHub Actions are available at no charge for eligible public repositories, subject to GitHub's current usage and storage limits.
+- The workflow makes one model request per generation attempt plus a small number of source fetches. Validation retries can request additional generations.
+- Gemini and other providers can change free-tier availability, quotas, regional access, and pricing. Check the provider's current billing console before enabling a scheduled workflow; API usage is not assumed to be free.
+- GitHub Actions minutes, private repository limits, and API provider charges depend on the account and current plan. Disable the schedule if usage or costs exceed your limits.
+- Gmail SMTP with an App Password has no separate per-email fee, but is subject to Google account and sending limits.
+
+## Troubleshooting
+
+- **Missing AI credentials:** Add the provider key as an Actions secret and check `AI_PROVIDER`/`AI_MODEL` in `config/blog.config.json`.
+- **Research failed:** Check the failed workflow log and source-site availability. The generator will not publish without usable research.
+- **Validation failed:** Read the validation errors in the run log; no article is committed when validation fails.
+- **Pages deployment failed:** Confirm Pages is configured to use GitHub Actions and the workflow has `pages: write` plus `id-token: write` permissions.
+- **No email arrived:** Confirm the three Gmail secrets, App Password, sender address, spam folder, and Gmail account limits. A skipped or failed email does not cause the article to be published again.
+- **A retry finds today's article:** The date-level guard is intentional. Correct the article or rerun on a new date instead of creating a duplicate.
+
+## Project structure
+
+- `src/`: Astro pages, components, styles, and Markdown posts.
+- `scripts/`: topic management, source research, generation, validation, and Gmail notifications.
+- `config/blog.config.json`: site, author, provider, category, research, and publishing settings.
+- `data/topic_history.json`: persistent category rotation and duplicate-prevention history.
+- `.github/workflows/daily-blog.yml`: scheduled publication and GitHub Pages deployment.
+
