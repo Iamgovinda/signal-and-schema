@@ -15,6 +15,11 @@ on:
         description: Draft slug to publish when mode is approve
         type: string
         required: false
+      allow_same_day:
+        description: Allow a manual run to publish another article today (topic history still prevents repeats)
+        type: boolean
+        required: true
+        default: true
 
 concurrency:
   group: daily-blog-${{ github.ref }}
@@ -58,10 +63,13 @@ jobs:
           OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
           PUBLISH_MODE: ${{ inputs.mode || 'automatic' }}
           DRAFT_SLUG: ${{ inputs.draft_slug || '' }}
+          ALLOW_SAME_DAY: ${{ github.event_name == 'workflow_dispatch' && inputs.allow_same_day }}
         run: |
           if [ "$PUBLISH_MODE" = "approve" ]; then
             test -n "$DRAFT_SLUG"
             python -m scripts.publish --approve "$DRAFT_SLUG" --verbose
+          elif [ "$ALLOW_SAME_DAY" = "true" ]; then
+            python -m scripts.publish --mode "$PUBLISH_MODE" --allow-same-day --verbose
           else
             python -m scripts.publish --mode "$PUBLISH_MODE" --verbose
           fi
