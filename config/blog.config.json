@@ -33,7 +33,7 @@
     "timeout_seconds": 180,
     "max_retries": 0,
     "retry_base_seconds": 5,
-    "fallback_providers": ["cloudflare", "openrouter"],
+    "fallback_providers": ["openrouter", "cloudflare"],
     "cloudflare": {
       "model": "@cf/google/gemma-4-26b-a4b-it"
     },
