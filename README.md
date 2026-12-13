@@ -33,7 +33,7 @@ Research depends on source sites being reachable from the runner. The pipeline r
 
 ## GitHub Pages and scheduled publishing
 
-The workflow at `.github/workflows/daily-blog.yml` runs at 07:00 Nepal Time (`01:15 UTC`) and supports manual runs. It serializes runs, generates and validates the article, commits content/history under Gobinda Jamakatel's GitHub identity, builds the site, deploys Pages, and sends a success notification only after deployment succeeds. Failures in generation, validation, commit, build, or deployment trigger a failure notification when Gmail secrets are available.
+The workflow at `.github/workflows/daily-blog.yml` runs every two hours (at :00 Nepal Time, `:15 UTC`) and supports manual runs. It serializes runs, generates and validates the article, commits content/history under Gobinda Jamakatel's GitHub identity, builds the site, deploys Pages, and sends a success notification only after deployment succeeds. Failures in generation, validation, commit, build, or deployment trigger a failure notification when Gmail secrets are available.
 
 1. Push this repository to GitHub and set the repository's Pages source to **GitHub Actions**.
 2. Create Gemini API keys in [Google AI Studio](https://aistudio.google.com/apikey) and add them in **Settings → Secrets and variables → Actions** as `GEMINI_API_KEY_1` and `GEMINI_API_KEY_2`. The second key is used when the first fails. You can set one or both. Do not link Cloud Billing or add paid credits if you want to keep usage at $0. Never commit keys or paste them into chat. The legacy secret name `GEMINI_API_KEY` is still supported.
@@ -43,7 +43,7 @@ The workflow at `.github/workflows/daily-blog.yml` runs at 07:00 Nepal Time (`01
 6. The `pages.yml` and `daily-blog.yml` workflows build the production site for `https://gobinda.info.np` at the domain root; no Actions variables are required for the normal deployment.
 7. Enable Actions and run **Daily AI blog → Run workflow** once with automatic mode to verify the setup.
 
-Manual **Daily AI blog → Run workflow** dispatches allow an additional post on the same Nepal date by default. The scheduled daily run stays limited to one post. Topic history, existing titles, and similarity validation prevent publishing a previously used topic. Turn off **Allow a manual run to publish another article today** to keep the one-post-per-day guard for a particular manual run.
+Scheduled runs happen every two hours, but publication remains limited to one post per Nepal date; later scheduled runs that day exit without generating another article. Manual **Daily AI blog → Run workflow** dispatches allow an additional post on the same Nepal date by default. Topic history, existing titles, and similarity validation prevent publishing a previously used topic. Turn off **Allow a manual run to publish another article today** to keep the one-post-per-day guard for a particular manual run.
 
 For a custom post, enter a topic or short writing brief in **Topic request** (for example, `Short Databricks interview questions`) and choose **Short** or **Standard** under **Article length**. Leave the topic blank to use the automatic topic selector. A short article targets 550–800 words and is validated with a 450–1,000 word range. The standard profile uses the configured site defaults.
 

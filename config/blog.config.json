@@ -16,8 +16,8 @@
   "publishing": {
     "mode": "automatic",
     "timezone": "Asia/Kathmandu",
-    "schedule_cron_utc": "15 1 * * *",
-    "schedule_label": "07:00 Asia/Kathmandu (01:15 UTC)",
+    "schedule_cron_utc": "15 */2 * * *",
+    "schedule_label": "Every 2 hours at :00 Asia/Kathmandu (at :15 UTC)",
     "content_dir": "src/content/blog",
     "draft_dir": "drafts",
     "history_file": "data/topic_history.json",
