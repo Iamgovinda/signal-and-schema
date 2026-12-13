@@ -51,7 +51,7 @@ Enable 2-Step Verification on the Gmail account, create an App Password in Googl
 
 - GitHub Pages and GitHub Actions are available at no charge for eligible public repositories, subject to GitHub's current usage and storage limits.
 - Gemini 3.5 Flash-Lite input and output are listed as free of charge on Google's free tier. The account/project must be eligible and must remain unlinked from Cloud Billing; free-tier quotas still apply. With no billing attached, over-quota requests fail instead of switching to paid usage. See [Gemini API pricing](https://ai.google.dev/gemini-api/docs/pricing) and [API key setup](https://ai.google.dev/gemini-api/docs/get-started).
-- The workflow caps output at 8,192 tokens, retries transient API errors once, and allows one validation rewrite. It fetches source pages directly and does not enable Gemini Search grounding. Free-tier availability, quotas, model access, and data-use terms can change; verify the project remains on the free tier. Google's pricing page says free-tier content may be used to improve its products.
+- The workflow caps output at 8,192 tokens, retries transient API errors once, and allows up to two validation rewrites. It fetches source pages directly and does not enable Gemini Search grounding. Free-tier availability, quotas, model access, and data-use terms can change; verify the project remains on the free tier. Google's pricing page says free-tier content may be used to improve its products.
 - GitHub Actions minutes, private repository limits, and API provider charges depend on the account and current plan. Disable the schedule if usage or costs exceed your limits.
 - Gmail SMTP with an App Password has no separate per-email fee, but is subject to Google account and sending limits.
 
