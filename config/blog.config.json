@@ -33,7 +33,10 @@
     "timeout_seconds": 180,
     "max_retries": 0,
     "retry_base_seconds": 5,
-    "fallback_providers": ["openrouter", "cloudflare"],
+    "fallback_providers": ["groq", "openrouter", "cloudflare"],
+    "groq": {
+      "model": "openai/gpt-oss-120b"
+    },
     "cloudflare": {
       "model": "@cf/google/gemma-4-26b-a4b-it"
     },

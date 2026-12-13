@@ -4,6 +4,7 @@ Supported providers:
 
 * ``gemini``   — Google Gemini API (free tier available, rate limited)
 * ``openai``   — any OpenAI-compatible ``/chat/completions`` endpoint
+* ``groq``     — GroqCloud OpenAI-compatible API
 * ``mock``     — deterministic offline fixture, for tests and CI smoke runs
 
 Only the Python process ever sees API keys. Nothing is written to the site.
@@ -431,6 +432,24 @@ class OpenRouterProvider(OpenAIProvider):
         return super().generate_json(system, prompt, schema)
 
 
+class GroqProvider(OpenAIProvider):
+    """GroqCloud's OpenAI-compatible chat completions API."""
+
+    name = "groq"
+
+    def __init__(self, config: dict[str, Any]):
+        BaseProvider.__init__(self, config)
+        self.api_key = os.environ.get("GROQ_API_KEY", "")
+        if not self.api_key:
+            raise MissingCredentials("GROQ_API_KEY is not set.")
+        self.base_url = "https://api.groq.com/openai/v1"
+        self.model = str(config["ai"].get("groq", {}).get("model", "openai/gpt-oss-120b"))
+        self.timeout_seconds = 120
+
+    def generate_json(self, system: str, prompt: str, schema: dict[str, Any]) -> dict[str, Any]:
+        return OpenAIProvider.generate_json(self, system, prompt, schema)
+
+
 class CloudflareProvider(OpenAIProvider):
     """Cloudflare Workers AI through its OpenAI-compatible endpoint."""
 
@@ -570,10 +589,12 @@ def get_provider(config: dict[str, Any], override: str | None = None) -> BasePro
         return CloudflareProvider(config)
     if provider == "openrouter":
         return OpenRouterProvider(config)
+    if provider == "groq":
+        return GroqProvider(config)
     if provider == "mock":
         return MockProvider(config)
     raise AIError(
-        f"Unsupported AI provider: {provider}. Use gemini, cloudflare, openrouter, openai, or mock."
+        f"Unsupported AI provider: {provider}. Use gemini, groq, cloudflare, openrouter, openai, or mock."
     )
 
 
@@ -582,7 +603,7 @@ def get_provider_chain(config: dict[str, Any], override: str | None = None) -> l
     primary = (override or config["ai"].get("provider", "gemini")).strip().lower()
     names = [primary]
     if override is None:
-        names.extend(config["ai"].get("fallback_providers", ["cloudflare", "openrouter"]))
+        names.extend(config["ai"].get("fallback_providers", ["groq", "openrouter", "cloudflare"]))
 
     providers: list[BaseProvider] = []
     for name in dict.fromkeys(str(item).strip().lower() for item in names):
@@ -592,8 +613,8 @@ def get_provider_chain(config: dict[str, Any], override: str | None = None) -> l
             logger.info("Skipping %s provider: %s", name, error)
     if not providers:
         raise MissingCredentials(
-            "No configured AI provider has credentials. Check GEMINI_API_KEY, "
-            "CLOUDFLARE_API_TOKEN plus CLOUDFLARE_ACCOUNT_ID, or OPENROUTER_API_KEY."
+            "No configured AI provider has credentials. Check GEMINI_API_KEY_1/GEMINI_API_KEY_2, "
+            "GROQ_API_KEY, OPENROUTER_API_KEY, or CLOUDFLARE_API_TOKEN plus CLOUDFLARE_ACCOUNT_ID."
         )
     return providers
 

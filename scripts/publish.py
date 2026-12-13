@@ -510,7 +510,7 @@ def main() -> int:
     parser = argparse.ArgumentParser(description="Generate and validate one blog article.")
     parser.add_argument("--config", default=None)
     parser.add_argument("--mode", choices=["automatic", "approval", "dry-run"], default=None)
-    parser.add_argument("--provider", choices=["gemini", "openai", "mock"], default=None)
+    parser.add_argument("--provider", choices=["gemini", "groq", "openai", "mock"], default=None)
     parser.add_argument("--date", default=None, help="Override the publication date (YYYY-MM-DD)")
     parser.add_argument("--allow-same-day", action="store_true", help="Allow an additional manual article on a date that already has a post")
     parser.add_argument("--category", default=None, help="Force a category slug")
