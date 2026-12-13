@@ -15,7 +15,7 @@ Copy-Item .env.example .env
 npm run dev
 ```
 
-Build the static site with `npm run build`; preview it with `npm run preview`. Set `SITE_URL` and `BASE_PATH` for your deployment target. The current project site uses `https://iamgovinda.github.io` and `/signal-and-schema`.
+Build the static site with `npm run build`; preview it with `npm run preview`. Set `SITE_URL` and `BASE_PATH` for your deployment target. The production site uses `https://gobinda.info.np` at the domain root (empty `BASE_PATH`).
 
 ## AI publishing pipeline
 
@@ -40,7 +40,7 @@ The workflow at `.github/workflows/daily-blog.yml` runs at 07:00 Nepal Time (`01
 3. Optional fallback: create an [OpenRouter API key](https://openrouter.ai/settings/keys) and add it as `OPENROUTER_API_KEY`. The pipeline uses only its free router.
 4. Optional fallback: create a Cloudflare API token with **Account → Workers AI → Read** permission, and add it plus your Cloudflare account ID as `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID`. Keep the account on the Free plan to stop when the free daily allocation is exhausted.
 5. Add `GMAIL_SENDER`, `GMAIL_APP_PASSWORD`, and `GMAIL_RECIPIENT` as secrets to enable email.
-6. Optionally set `SITE_URL` and `BASE_PATH` as Actions variables if deploying somewhere other than the configured project page.
+6. The `pages.yml` and `daily-blog.yml` workflows build the production site for `https://gobinda.info.np` at the domain root; no Actions variables are required for the normal deployment.
 7. Enable Actions and run **Daily AI blog → Run workflow** once with automatic mode to verify the setup.
 
 Manual **Daily AI blog → Run workflow** dispatches allow an additional post on the same Nepal date by default. The scheduled daily run stays limited to one post. Topic history, existing titles, and similarity validation prevent publishing a previously used topic. Turn off **Allow a manual run to publish another article today** to keep the one-post-per-day guard for a particular manual run.

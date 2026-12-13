@@ -115,8 +115,8 @@ jobs:
       - name: Build website
         if: steps.generate.outputs.status == 'published' || steps.generate.outputs.status == 'already_published'
         env:
-          SITE_URL: ${{ vars.SITE_URL || 'https://iamgovinda.github.io' }}
-          BASE_PATH: ${{ vars.BASE_PATH || '/signal-and-schema' }}
+          SITE_URL: https://gobinda.info.np
+          BASE_PATH: ""
         run: npm run build
 
       - name: Upload Pages artifact
