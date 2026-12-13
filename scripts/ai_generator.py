@@ -104,6 +104,7 @@ ARTICLE_SCHEMA: dict[str, Any] = {
         "description",
         "category",
         "tags",
+        "primary_keyword",
         "body_markdown",
         "sources",
     ],
@@ -193,7 +194,8 @@ METADATA RULES:
 - description: 80-{content.get('max_description_chars', 220) - 10} characters, one or two sentences, concrete about what the reader will learn.
 - category: exactly one of the allowed category names.
 - tags: 3-{content.get('max_tags', 6)} short tags, title case, no duplicates.
-- sources: choose 2-{config['validation'].get('min_references', 2) + 2} entries from the research material. Use the exact URLs.
+- primary_keyword: a concise search phrase that accurately describes the article.
+- sources: choose 2-{config['validation'].get('min_references', 2) + 2} entries from the research material. Include each source title and exact URL.
 
 RESEARCH MATERIAL:
 {research.brief()}
@@ -388,6 +390,9 @@ class OpenAIProvider(BaseProvider):
         if not self.model or self.model.startswith("gemini"):
             self.model = str(config["ai"].get("openai", {}).get("model", "gpt-4o-mini"))
 
+    def _response_format(self, schema: dict[str, Any]) -> dict[str, Any]:
+        return {"type": "json_object"}
+
     def generate_json(self, system: str, prompt: str, schema: dict[str, Any]) -> dict[str, Any]:
         payload = {
             "model": self.model,
@@ -397,7 +402,7 @@ class OpenAIProvider(BaseProvider):
             ],
             "temperature": float(self.ai.get("temperature", 0.75)),
             "max_tokens": int(self.ai.get("max_output_tokens", 16000)),
-            "response_format": {"type": "json_object"},
+            "response_format": self._response_format(schema),
         }
         headers = {"Authorization": f"Bearer {self.api_key}", "Content-Type": "application/json"}
         data = self._post_with_retries(
@@ -445,6 +450,36 @@ class GroqProvider(OpenAIProvider):
         self.base_url = "https://api.groq.com/openai/v1"
         self.model = str(config["ai"].get("groq", {}).get("model", "openai/gpt-oss-120b"))
         self.timeout_seconds = 120
+
+    @staticmethod
+    def _strict_schema(schema: dict[str, Any]) -> dict[str, Any]:
+        """Convert our article schema to Groq's strict JSON Schema subset."""
+        normalized = GeminiProvider._normalize_schema(schema)
+
+        def constrain(value: Any) -> Any:
+            if isinstance(value, list):
+                return [constrain(item) for item in value]
+            if not isinstance(value, dict):
+                return value
+
+            result = {key: constrain(child) for key, child in value.items()}
+            if result.get("type") == "object":
+                properties = result.get("properties", {})
+                result["required"] = list(properties)
+                result["additionalProperties"] = False
+            return result
+
+        return constrain(normalized)
+
+    def _response_format(self, schema: dict[str, Any]) -> dict[str, Any]:
+        return {
+            "type": "json_schema",
+            "json_schema": {
+                "name": "generated_article",
+                "strict": True,
+                "schema": self._strict_schema(schema),
+            },
+        }
 
     def generate_json(self, system: str, prompt: str, schema: dict[str, Any]) -> dict[str, Any]:
         return OpenAIProvider.generate_json(self, system, prompt, schema)
