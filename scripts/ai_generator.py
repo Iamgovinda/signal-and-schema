@@ -395,7 +395,7 @@ class OpenRouterProvider(OpenAIProvider):
     name = "openrouter"
 
     def __init__(self, config: dict[str, Any]):
-        super().__init__(config)
+        BaseProvider.__init__(self, config)
         self.api_key = os.environ.get("OPENROUTER_API_KEY", "")
         if not self.api_key:
             raise MissingCredentials("OPENROUTER_API_KEY is not set.")
@@ -412,7 +412,7 @@ class CloudflareProvider(OpenAIProvider):
     name = "cloudflare"
 
     def __init__(self, config: dict[str, Any]):
-        super().__init__(config)
+        BaseProvider.__init__(self, config)
         self.api_key = os.environ.get("CLOUDFLARE_API_TOKEN", "")
         account_id = os.environ.get("CLOUDFLARE_ACCOUNT_ID", "")
         if not self.api_key:
