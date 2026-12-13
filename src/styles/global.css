@@ -220,13 +220,6 @@
   background: var(--line);
 }
 
-/* Subtle dotted blueprint grid used behind the hero. */
-.grid-bg {
-  background-image: radial-gradient(var(--line-strong) 0.75px, transparent 0.75px);
-  background-size: 22px 22px;
-  mask-image: linear-gradient(to bottom, black, transparent 85%);
-}
-
 /* ------------------------------------------------------------------ */
 /*  Article typography                                                 */
 /* ------------------------------------------------------------------ */
