@@ -19,7 +19,7 @@ Build the static site with `npm run build`; preview it with `npm run preview`. S
 
 ## AI publishing pipeline
 
-The default provider is Gemini (`gemini-3.5-flash-lite`) through Google's Interactions API. Set `GEMINI_API_KEY` in `.env` for local runs. OpenAI-compatible providers can be selected locally with `AI_PROVIDER=openai`, `AI_MODEL`, and `OPENAI_API_KEY`. `mock` uses a fixed fixture and is restricted to dry runs.
+The default provider is Gemini (`gemini-3.5-flash-lite`) through Google's Interactions API. On a provider error, the pipeline tries Cloudflare Workers AI and then OpenRouter's free-model router, skipping providers whose credentials are missing. OpenRouter is pinned to `openrouter/free`; the workflow does not fall through to paid models. Set `GEMINI_API_KEY`, `CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_ACCOUNT_ID`, and `OPENROUTER_API_KEY` as needed in local `.env` or GitHub Actions secrets. The Cloudflare model can be configured under `ai.cloudflare.model`. OpenAI-compatible providers can also be selected locally with `AI_PROVIDER=openai`, `AI_MODEL`, and `OPENAI_API_KEY`. `mock` uses a fixed fixture and is restricted to dry runs.
 
 ```powershell
 python -m scripts.publish --mode dry-run --provider mock
@@ -37,7 +37,9 @@ The workflow at `.github/workflows/daily-blog.yml` runs at 07:00 Nepal Time (`01
 
 1. Push this repository to GitHub and set the repository's Pages source to **GitHub Actions**.
 2. Create a Gemini API key in [Google AI Studio](https://aistudio.google.com/apikey) using a project on the free tier. Do not link Cloud Billing or add paid credits if you want to keep usage at $0. In **Settings → Secrets and variables → Actions**, add it as a repository secret named `GEMINI_API_KEY`. Never commit the key or paste it into chat.
-3. Add `GMAIL_SENDER`, `GMAIL_APP_PASSWORD`, and `GMAIL_RECIPIENT` as secrets to enable email.
+3. Optional fallback: create an [OpenRouter API key](https://openrouter.ai/settings/keys) and add it as `OPENROUTER_API_KEY`. The pipeline uses only its free router.
+4. Optional fallback: create a Cloudflare API token with **Account → Workers AI → Read** permission, and add it plus your Cloudflare account ID as `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID`. Keep the account on the Free plan to stop when the free daily allocation is exhausted.
+5. Add `GMAIL_SENDER`, `GMAIL_APP_PASSWORD`, and `GMAIL_RECIPIENT` as secrets to enable email.
 4. Optionally set `SITE_URL` and `BASE_PATH` as Actions variables if deploying somewhere other than the configured project page.
 5. Enable Actions and run **Daily AI blog → Run workflow** once with automatic mode to verify the setup.
 
@@ -53,7 +55,8 @@ Enable 2-Step Verification on the Gmail account, create an App Password in Googl
 
 - GitHub Pages and GitHub Actions are available at no charge for eligible public repositories, subject to GitHub's current usage and storage limits.
 - Gemini 3.5 Flash-Lite input and output are listed as free of charge on Google's free tier. The account/project must be eligible and must remain unlinked from Cloud Billing; free-tier quotas still apply. With no billing attached, over-quota requests fail instead of switching to paid usage. See [Gemini API pricing](https://ai.google.dev/gemini-api/docs/pricing) and [API key setup](https://ai.google.dev/gemini-api/docs/get-started).
-- The workflow caps output at 8,192 tokens, retries transient API errors twice, and allows up to two validation rewrites. It fetches source pages directly and does not enable Gemini Search grounding. Free-tier availability, quotas, model access, and data-use terms can change; verify the project remains on the free tier. Google's pricing page says free-tier content may be used to improve its products.
+- The workflow caps output at 8,192 tokens, makes one request per provider before failing over, and allows up to two validation rewrites. It fetches source pages directly and does not enable Gemini Search grounding. Free-tier availability, quotas, model access, and data-use terms can change; verify the project remains on the free tier. Google's pricing page says free-tier content may be used to improve its products.
+- OpenRouter free models are limited to 50 requests per day; free-model availability can vary. Cloudflare Workers AI has a 10,000-Neuron daily free allocation; over-limit requests fail on the Free plan. These quotas and provider terms can change.
 - GitHub Actions minutes, private repository limits, and API provider charges depend on the account and current plan. Disable the schedule if usage or costs exceed your limits.
 - Gmail SMTP with an App Password has no separate per-email fee, but is subject to Google account and sending limits.
 
