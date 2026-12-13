@@ -1,0 +1,264 @@
+---
+import { render } from 'astro:content';
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import Toc from '@/components/Toc.astro';
+import ShareLinks from '@/components/ShareLinks.astro';
+import PostCard from '@/components/PostCard.astro';
+import Icon from '@/components/Icon.astro';
+import { SITE } from '@/consts';
+import {
+  getAdjacentPosts,
+  getCategory,
+  getPosts,
+  getReadingTime,
+  getRelatedPosts,
+  getTagSlug,
+  getWordCount,
+  postUrl,
+  type Post,
+} from '@/utils/posts';
+import { absoluteUrl, formatDate, withBase } from '@/utils/url';
+
+export async function getStaticPaths() {
+  const posts = await getPosts();
+  return posts.map((post) => ({
+    params: { slug: post.id },
+    props: { post, posts },
+  }));
+}
+
+interface Props {
+  post: Post;
+  posts: Post[];
+}
+
+const { post, posts } = Astro.props as Props;
+const { Content, headings } = await render(post);
+const category = getCategory(post);
+const { prev, next } = getAdjacentPosts(posts, post);
+const related = getRelatedPosts(posts, post);
+const minutes = getReadingTime(post);
+const words = getWordCount(post);
+const url = absoluteUrl(postUrl(post));
+const published = post.data.pubDate.toISOString();
+
+const schema = {
+  '@context': 'https://schema.org',
+  '@type': 'BlogPosting',
+  headline: post.data.title,
+  description: post.data.description,
+  datePublished: published,
+  dateModified: (post.data.updatedDate ?? post.data.pubDate).toISOString(),
+  author: { '@type': 'Person', name: post.data.author, url: absoluteUrl('/about/') },
+  publisher: { '@type': 'Person', name: SITE.author.name },
+  mainEntityOfPage: { '@type': 'WebPage', '@id': url },
+  image: absoluteUrl(`/og/blog/${post.id}.png`),
+  articleSection: category.name,
+  keywords: post.data.tags.join(', '),
+  wordCount: words,
+  inLanguage: 'en',
+};
+---
+
+<BaseLayout
+  title={post.data.title}
+  description={post.data.description}
+  type="article"
+  image={withBase(`/og/blog/${post.id}.png`)}
+  publishedTime={published}
+  modifiedTime={(post.data.updatedDate ?? post.data.pubDate).toISOString()}
+  schema={schema}
+>
+  <article>
+    <header class="relative overflow-hidden border-b border-line">
+      <div class="grid-bg pointer-events-none absolute inset-0 opacity-40" aria-hidden="true"></div>
+      <div class="container-page relative pb-10 pt-8 md:pb-12 md:pt-10">
+        <nav class="flex flex-wrap items-center gap-2 text-[0.72rem] text-muted" aria-label="Breadcrumb">
+          <a href={withBase('/')} class="hover:text-accent">Home</a>
+          <span aria-hidden="true">/</span>
+          <a href={withBase('/blog/')} class="hover:text-accent">Articles</a>
+          <span aria-hidden="true">/</span>
+          <a href={withBase(`/categories/${category.slug}/`)} class="text-accent hover:underline">{category.name}</a>
+        </nav>
+
+        <div class="mt-7 max-w-4xl">
+          <h1 class="font-serif text-[2.1rem] font-medium leading-[1.1] tracking-[-0.02em] text-ink sm:text-[2.9rem]">
+            {post.data.title}
+          </h1>
+          <p class="mt-4 max-w-2xl text-[1.02rem] leading-relaxed text-muted">{post.data.description}</p>
+
+          <div class="mt-7 flex flex-wrap items-center gap-x-4 gap-y-3 text-[0.8rem] text-muted">
+            <span class="flex items-center gap-2.5">
+              <span
+                class="grid h-8 w-8 place-items-center rounded-full bg-ink font-serif text-xs font-semibold text-canvas"
+                aria-hidden="true"
+              >
+                GJ
+              </span>
+              <span class="font-medium text-ink">{post.data.author}</span>
+            </span>
+            <span class="text-line-strong" aria-hidden="true">|</span>
+            <time datetime={published} class="inline-flex items-center gap-1.5">
+              <Icon name="calendar" size={13} /> {formatDate(post.data.pubDate)}
+            </time>
+            <span class="inline-flex items-center gap-1.5"><Icon name="clock" size={13} /> {minutes}</span>
+            <span class="hidden items-center gap-1.5 sm:inline-flex">
+              <Icon name="book" size={13} /> {words.toLocaleString('en-US')} words
+            </span>
+            {post.data.updatedDate && (
+              <span class="text-[0.72rem] italic">Updated {formatDate(post.data.updatedDate, 'short')}</span>
+            )}
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <div class="container-page py-10 md:py-14">
+      <div class="grid gap-12 lg:grid-cols-[minmax(0,1fr)_15rem] lg:gap-16">
+        <div class="mx-auto w-full max-w-[46rem]">
+          <div class="mb-8 lg:hidden">
+            <Toc headings={headings} variant="inline" />
+          </div>
+
+          <div class="prose">
+            <Content />
+          </div>
+
+          {
+            post.data.sources.length > 0 && (
+              <section class="mt-14 rounded-lg border border-line bg-surface p-6" aria-labelledby="sources-heading">
+                <h2 id="sources-heading" class="flex items-center gap-2 text-sm font-semibold text-ink">
+                  <Icon name="book" size={15} class="text-accent" /> Sources &amp; further reading
+                </h2>
+                <p class="mt-1.5 text-xs text-muted">
+                  Claims in this article were checked against the references below. Links open in a new tab.
+                </p>
+                <ol class="mt-4 space-y-2.5">
+                  {post.data.sources.map((source, index) => (
+                    <li class="flex gap-3 text-sm">
+                      <span class="mt-0.5 font-mono text-[0.68rem] text-muted">{String(index + 1).padStart(2, '0')}</span>
+                      <a
+                        href={source.url}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        class="group inline-flex items-baseline gap-1.5 text-ink-soft hover:text-accent"
+                      >
+                        {source.title}
+                        <Icon name="external" size={12} class="shrink-0 translate-y-0.5 text-muted group-hover:text-accent" />
+                      </a>
+                    </li>
+                  ))}
+                </ol>
+              </section>
+            )
+          }
+
+          <div class="mt-10 flex flex-col gap-6 border-t border-line pt-6 sm:flex-row sm:items-center sm:justify-between">
+            <div class="flex flex-wrap items-center gap-2">
+              {
+                post.data.tags.map((tag) => (
+                  <a href={withBase(`/tags/${getTagSlug(tag)}/`)} class="chip">
+                    #{tag}
+                  </a>
+                ))
+              }
+            </div>
+            <ShareLinks url={url} title={post.data.title} />
+          </div>
+
+          <aside class="mt-10 flex flex-col gap-4 rounded-lg border border-line bg-surface-2/60 p-6 sm:flex-row sm:items-start">
+            <span
+              class="grid h-12 w-12 shrink-0 place-items-center rounded-full bg-ink font-serif text-sm font-semibold text-canvas"
+              aria-hidden="true"
+            >
+              GJ
+            </span>
+            <div>
+              <p class="text-sm font-semibold text-ink">{SITE.author.name}</p>
+              <p class="text-xs text-muted">{SITE.author.role} · {SITE.author.location}</p>
+              <p class="mt-2 text-sm leading-relaxed text-muted">
+                {SITE.author.bio}
+                <a href={withBase('/about/')} class="link-underline font-medium text-ink">More about me</a>.
+              </p>
+            </div>
+          </aside>
+
+          <nav class="mt-12 grid gap-4 border-t border-line pt-8 sm:grid-cols-2" aria-label="Article navigation">
+            {
+              prev ? (
+                <a
+                  href={withBase(postUrl(prev))}
+                  class="group rounded-lg border border-line bg-surface p-4 transition-colors hover:border-line-strong"
+                >
+                  <span class="flex items-center gap-1.5 text-[0.65rem] font-semibold uppercase tracking-[0.12em] text-muted">
+                    <Icon name="arrowLeft" size={12} /> Previous
+                  </span>
+                  <span class="mt-1.5 block font-serif text-[0.98rem] font-medium leading-snug text-ink group-hover:text-accent">
+                    {prev.data.title}
+                  </span>
+                </a>
+              ) : (
+                <div />
+              )
+            }
+            {
+              next ? (
+                <a
+                  href={withBase(postUrl(next))}
+                  class="group rounded-lg border border-line bg-surface p-4 text-right transition-colors hover:border-line-strong"
+                >
+                  <span class="flex items-center justify-end gap-1.5 text-[0.65rem] font-semibold uppercase tracking-[0.12em] text-muted">
+                    Next <Icon name="arrowRight" size={12} />
+                  </span>
+                  <span class="mt-1.5 block font-serif text-[0.98rem] font-medium leading-snug text-ink group-hover:text-accent">
+                    {next.data.title}
+                  </span>
+                </a>
+              ) : (
+                <div />
+              )
+            }
+          </nav>
+        </div>
+
+        <div class="hidden lg:block">
+          <div class="sticky top-24 space-y-8">
+            <Toc headings={headings} />
+            <div class="rounded-lg border border-line bg-surface p-4">
+              <p class="text-[0.65rem] font-semibold uppercase tracking-[0.14em] text-muted">Filed under</p>
+              <a
+                href={withBase(`/categories/${category.slug}/`)}
+                class="mt-2 block font-serif text-base font-semibold text-ink hover:text-accent"
+              >
+                {category.name}
+              </a>
+              <p class="mt-1 text-xs leading-relaxed text-muted">{category.description}</p>
+              <div class="mt-4 border-t border-line pt-3">
+                <ShareLinks url={url} title={post.data.title} />
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </article>
+
+  {
+    related.length > 0 && (
+      <section class="border-t border-line bg-surface/40">
+        <div class="container-page py-14">
+          <div class="mb-6 flex items-end justify-between">
+            <div>
+              <p class="eyebrow">Keep reading</p>
+              <h2 class="mt-1 font-serif text-2xl font-semibold tracking-tight text-ink">Related articles</h2>
+            </div>
+            <a href={withBase('/blog/')} class="text-sm font-medium text-muted hover:text-accent">All articles</a>
+          </div>
+          <div class="grid gap-4 md:grid-cols-3">
+            {related.map((relatedPost) => <PostCard post={relatedPost} variant="card" />)}
+          </div>
+        </div>
+      </section>
+    )
+  }
+</BaseLayout>

@@ -1,0 +1,24 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import Icon from '@/components/Icon.astro';
+import { withBase } from '@/utils/url';
+---
+
+<BaseLayout title="Page not found" description="That page does not exist." noindex>
+  <section class="container-page py-24 md:py-32">
+    <div class="mx-auto max-w-2xl text-center">
+      <p class="font-mono text-sm uppercase tracking-[0.2em] text-accent">404</p>
+      <h1 class="mt-4 font-serif text-4xl font-medium tracking-tight text-ink sm:text-5xl">
+        This page never materialised.
+      </h1>
+      <p class="mt-4 text-muted">
+        The link may be old, mistyped, or the article may still be in the publishing queue.
+      </p>
+      <div class="mt-8 flex flex-wrap justify-center gap-3">
+        <a href={withBase('/')} class="btn btn-primary"><Icon name="arrowLeft" size={15} /> Back home</a>
+        <a href={withBase('/blog/')} class="btn btn-ghost">Browse articles</a>
+        <a href={withBase('/search/')} class="btn btn-ghost"><Icon name="search" size={15} /> Search</a>
+      </div>
+    </div>
+  </section>
+</BaseLayout>

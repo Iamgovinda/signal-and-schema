@@ -1,0 +1,41 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import BlogListPage from '@/components/BlogListPage.astro';
+import { getPosts } from '@/utils/posts';
+
+const PER_PAGE = 9;
+
+export async function getStaticPaths() {
+  const PER_PAGE = 9;
+  const all = await getPosts();
+  const totalPages = Math.max(1, Math.ceil(all.length / PER_PAGE));
+  return Array.from({ length: Math.max(0, totalPages - 1) }, (_, i) => {
+    const page = i + 2;
+    return {
+      params: { page: String(page) },
+      props: {
+        posts: all.slice((page - 1) * PER_PAGE, page * PER_PAGE),
+        currentPage: page,
+        totalPages,
+        total: all.length,
+      },
+    };
+  });
+}
+
+const { posts, currentPage, totalPages, total } = Astro.props;
+---
+
+<BaseLayout
+  title={`All articles — page ${currentPage}`}
+  description="Every essay on Signal & Schema, page by page."
+>
+  <section class="border-b border-line">
+    <div class="container-page py-14 md:py-20">
+      <p class="eyebrow">The archive</p>
+      <h1 class="mt-3 font-serif text-4xl font-medium tracking-tight text-ink sm:text-5xl">All articles</h1>
+      <p class="mt-4 text-sm text-muted">Page {currentPage} of {totalPages} · {total} articles in total</p>
+    </div>
+  </section>
+  <BlogListPage posts={posts} currentPage={currentPage} totalPages={totalPages} total={total} perPage={PER_PAGE} showCategories={false} />
+</BaseLayout>

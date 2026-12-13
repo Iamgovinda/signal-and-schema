@@ -1,0 +1,55 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import PostCard from '@/components/PostCard.astro';
+import { getAllTags, getPosts, getPostsByTag } from '@/utils/posts';
+import { withBase } from '@/utils/url';
+
+export async function getStaticPaths() {
+  const tags = await getAllTags();
+  return [...tags.entries()].map(([slug, tag]) => ({
+    params: { tag: slug },
+    props: { slug, label: tag.label },
+  }));
+}
+
+const { slug, label } = Astro.props;
+const posts = await getPostsByTag(slug);
+const tags = await getAllTags();
+const relatedTags = [...tags.entries()].filter(([s]) => s !== slug).slice(0, 12);
+---
+
+<BaseLayout
+  title={`#${label}`}
+  description={`Articles tagged “${label}” on Signal & Schema.`}
+>
+  <section class="border-b border-line">
+    <div class="container-page py-14 md:py-20">
+      <nav class="flex items-center gap-2 text-[0.72rem] text-muted" aria-label="Breadcrumb">
+        <a href={withBase('/tags/')} class="hover:text-accent">Tags</a>
+        <span aria-hidden="true">/</span>
+        <span class="text-ink">#{label}</span>
+      </nav>
+      <h1 class="mt-6 font-serif text-4xl font-medium tracking-tight text-ink sm:text-5xl">
+        <span class="text-accent">#</span>{label}
+      </h1>
+      <p class="mt-3 text-sm text-muted">{posts.length} {posts.length === 1 ? 'article' : 'articles'} tagged with this term.</p>
+    </div>
+  </section>
+
+  <section class="container-page py-12">
+    <div class="mx-auto max-w-4xl">
+      {
+        posts.map((post, index) => (
+          <PostCard post={post} index={index} />
+        ))
+      }
+      <div class="mt-10 border-t border-line pt-6">
+        <h2 class="text-xs font-semibold uppercase tracking-[0.14em] text-ink">Other tags</h2>
+        <div class="mt-3 flex flex-wrap gap-2">
+          {relatedTags.map(([s, t]) => <a href={withBase(`/tags/${s}/`)} class="chip">#{t.label}</a>)}
+          <a href={withBase('/tags/')} class="chip">All tags</a>
+        </div>
+      </div>
+    </div>
+  </section>
+</BaseLayout>

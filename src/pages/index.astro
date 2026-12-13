@@ -1,0 +1,262 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import PostCard from '@/components/PostCard.astro';
+import CategoryCard from '@/components/CategoryCard.astro';
+import Icon from '@/components/Icon.astro';
+import { SITE } from '@/consts';
+import { getCategoriesWithPosts, getPosts, getReadingTime } from '@/utils/posts';
+import { formatDate, withBase } from '@/utils/url';
+
+const posts = await getPosts();
+const featured = posts.find((post) => post.data.featured) ?? posts[0];
+const latest = posts.filter((post) => post.id !== featured?.id).slice(0, 5);
+const categories = getCategoriesWithPosts(posts).sort((a, b) => b.count - a.count);
+const totalWords = posts.reduce((sum, post) => sum + (post.body?.split(/\s+/).length ?? 0), 0);
+---
+
+<BaseLayout description={SITE.description}>
+  <!-- Hero -->
+  <section class="relative overflow-hidden border-b border-line">
+    <div class="grid-bg pointer-events-none absolute inset-0 opacity-60" aria-hidden="true"></div>
+    <div class="container-page relative py-16 md:py-24">
+      <div class="grid items-end gap-12 lg:grid-cols-[1.25fr_0.75fr]">
+        <div>
+          <p class="eyebrow flex items-center gap-2">
+            <span class="inline-block h-1.5 w-1.5 rounded-full bg-accent"></span>
+            {SITE.author.location} · {SITE.author.role}
+          </p>
+          <h1 class="mt-5 font-serif text-[2.7rem] font-medium leading-[1.03] tracking-[-0.02em] text-ink sm:text-6xl lg:text-[4.2rem]">
+            Notes from the<br />
+            <span class="italic text-accent">data layer.</span>
+          </h1>
+          <p class="mt-6 max-w-xl text-[1.02rem] leading-relaxed text-muted">
+            I'm <span class="font-medium text-ink">{SITE.author.name}</span>. I write about data engineering,
+            cloud platforms, AI systems, and the unglamorous details that decide whether a pipeline survives
+            production. Long-form notes, working code, and honest trade-offs.
+          </p>
+
+          <div class="mt-8 flex flex-wrap items-center gap-3">
+            <a href={withBase('/blog/')} class="btn btn-primary">
+              Read the latest <Icon name="arrowRight" size={16} />
+            </a>
+            <a href={withBase('/about/')} class="btn btn-ghost">About me</a>
+            <a
+              href={withBase('/rss.xml')}
+              class="inline-flex items-center gap-2 px-1 py-2 text-sm font-medium text-muted transition-colors hover:text-accent"
+            >
+              <Icon name="rss" size={15} /> RSS
+            </a>
+          </div>
+
+          <form
+            action={withBase('/search/')}
+            method="get"
+            role="search"
+            class="mt-10 flex max-w-md items-center gap-2 rounded-lg border border-line bg-surface p-1.5 shadow-sm focus-within:border-line-strong"
+          >
+            <span class="pl-2 text-muted"><Icon name="search" size={17} /></span>
+            <label for="home-search" class="sr-only">Search articles</label>
+            <input
+              id="home-search"
+              name="q"
+              type="search"
+              placeholder="Search articles, topics, tags…"
+              autocomplete="off"
+              class="min-w-0 flex-1 bg-transparent py-1.5 text-sm text-ink placeholder:text-muted/70 focus:outline-none"
+            />
+            <button type="submit" class="btn btn-ghost !px-3 !py-1.5 !text-xs">Search</button>
+          </form>
+        </div>
+
+        <aside class="hidden lg:block" aria-label="Blog at a glance">
+          <div class="rounded-xl border border-line bg-surface p-5 shadow-[var(--shadow)]">
+            <div class="flex items-center justify-between border-b border-line pb-3">
+              <span class="font-mono text-[0.65rem] uppercase tracking-[0.18em] text-muted">~/blog/overview</span>
+              <span class="flex gap-1" aria-hidden="true">
+                <span class="h-1.5 w-1.5 rounded-full bg-accent/60"></span>
+                <span class="h-1.5 w-1.5 rounded-full bg-line-strong"></span>
+                <span class="h-1.5 w-1.5 rounded-full bg-line-strong"></span>
+              </span>
+            </div>
+            <dl class="mt-4 grid grid-cols-2 gap-px overflow-hidden rounded-lg border border-line bg-line">
+              <div class="bg-surface p-4">
+                <dt class="text-[0.65rem] uppercase tracking-widest text-muted">Essays</dt>
+                <dd class="mt-1 font-serif text-3xl font-semibold text-ink">{posts.length}</dd>
+              </div>
+              <div class="bg-surface p-4">
+                <dt class="text-[0.65rem] uppercase tracking-widest text-muted">Topics</dt>
+                <dd class="mt-1 font-serif text-3xl font-semibold text-ink">{categories.length}</dd>
+              </div>
+              <div class="bg-surface p-4">
+                <dt class="text-[0.65rem] uppercase tracking-widest text-muted">Words</dt>
+                <dd class="mt-1 font-serif text-3xl font-semibold text-ink">{Math.round(totalWords / 1000)}k</dd>
+              </div>
+              <div class="bg-surface p-4">
+                <dt class="text-[0.65rem] uppercase tracking-widest text-muted">Cadence</dt>
+                <dd class="mt-1 font-serif text-lg font-semibold text-ink">Daily-ish</dd>
+              </div>
+            </dl>
+            <div class="mt-4 rounded-lg bg-surface-2 p-4">
+              <p class="flex items-center gap-2 text-[0.65rem] font-semibold uppercase tracking-[0.14em] text-muted">
+                <span class="inline-block h-1.5 w-1.5 animate-pulse rounded-full bg-emerald-500"></span>
+                Publishing pipeline
+              </p>
+              <p class="mt-2 text-xs leading-relaxed text-muted">
+                Articles are AI-drafted, checked by a deterministic validator, and reviewed by me before they go
+                live. Research and sources are linked in every post.
+              </p>
+            </div>
+          </div>
+        </aside>
+      </div>
+    </div>
+  </section>
+
+  <!-- Featured -->
+  {
+    featured && (
+      <section class="container-page pt-14 md:pt-20">
+        <div class="mb-6 flex items-end justify-between gap-4">
+          <div>
+            <p class="eyebrow">Start here</p>
+            <h2 class="mt-1 font-serif text-2xl font-semibold tracking-tight text-ink">Featured essay</h2>
+          </div>
+          <a href={withBase('/blog/')} class="hidden items-center gap-1.5 text-sm font-medium text-muted hover:text-accent sm:flex">
+            All articles <Icon name="arrowRight" size={15} />
+          </a>
+        </div>
+        <PostCard post={featured} variant="featured" />
+      </section>
+    )
+  }
+
+  <!-- Latest + sidebar -->
+  <section class="container-page mt-16 md:mt-24">
+    <div class="grid gap-14 lg:grid-cols-[1fr_20rem]">
+      <div>
+        <div class="mb-2 flex items-end justify-between gap-4 border-b border-line pb-4">
+          <div>
+            <p class="eyebrow">Fresh off the press</p>
+            <h2 class="mt-1 font-serif text-2xl font-semibold tracking-tight text-ink">Latest writing</h2>
+          </div>
+          <span class="hidden font-mono text-[0.65rem] uppercase tracking-widest text-muted sm:block">
+            {latest.length} of {posts.length}
+          </span>
+        </div>
+        {latest.length > 0 ? (
+          latest.map((post, index) => <PostCard post={post} index={index} />)
+        ) : (
+          <p class="py-10 text-sm text-muted">No posts yet. The first one is on its way.</p>
+        )}
+        <div class="mt-8">
+          <a href={withBase('/blog/')} class="btn btn-ghost">
+            Browse the full archive <Icon name="arrowRight" size={15} />
+          </a>
+        </div>
+      </div>
+
+      <aside class="space-y-8">
+        <div>
+          <h2 class="text-xs font-semibold uppercase tracking-[0.14em] text-ink">Popular topics</h2>
+          <ul class="mt-4 divide-y divide-line border-y border-line">
+            {
+              categories.slice(0, 7).map((category) => (
+                <li>
+                  <a
+                    href={withBase(`/categories/${category.slug}/`)}
+                    class="group flex items-center justify-between gap-3 py-3 text-sm"
+                  >
+                    <span class="flex items-center gap-2.5 text-ink-soft transition-colors group-hover:text-accent">
+                      <span
+                        class="h-1.5 w-1.5 rounded-full"
+                        style={`background:${category.accent}`}
+                        aria-hidden="true"
+                      ></span>
+                      {category.name}
+                    </span>
+                    <span class="font-mono text-[0.7rem] text-muted">{category.count}</span>
+                  </a>
+                </li>
+              ))
+            }
+          </ul>
+          <a href={withBase('/categories/')} class="mt-4 inline-flex items-center gap-1.5 text-sm font-medium text-muted hover:text-accent">
+            All categories <Icon name="arrowRight" size={14} />
+          </a>
+        </div>
+
+        <div class="rounded-lg border border-line bg-surface p-5">
+          <h2 class="flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.14em] text-ink">
+            <Icon name="sparkles" size={14} class="text-accent" /> Currently
+          </h2>
+          <p class="mt-3 text-sm leading-relaxed text-muted">
+            Building streaming ingestion patterns, tightening dbt tests, and learning how far a single-node
+            warehouse can go before it needs help.
+          </p>
+          <p class="mt-3 text-sm leading-relaxed text-muted">
+            Want the notes as they land?
+            <a href={withBase('/rss.xml')} class="link-underline font-medium text-ink">Follow via RSS</a>.
+          </p>
+        </div>
+
+        <div class="border-t border-line pt-6">
+          <p class="font-serif text-lg font-medium italic leading-snug text-ink-soft">
+            “The best data platform is the one your team can still reason about on a Friday afternoon.”
+          </p>
+        </div>
+      </aside>
+    </div>
+  </section>
+
+  <!-- Categories -->
+  <section class="container-page mt-20 md:mt-28">
+    <div class="mb-6 flex items-end justify-between gap-4">
+      <div>
+        <p class="eyebrow">Browse by theme</p>
+        <h2 class="mt-1 font-serif text-2xl font-semibold tracking-tight text-ink">The regular beats</h2>
+      </div>
+      <a href={withBase('/categories/')} class="text-sm font-medium text-muted hover:text-accent">See all</a>
+    </div>
+    <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+      {categories.slice(0, 8).map((category) => <CategoryCard category={category} count={category.count} />)}
+    </div>
+  </section>
+
+  <!-- CTA -->
+  <section class="container-page mt-20 md:mt-28">
+    <div class="relative overflow-hidden rounded-xl border border-line bg-ink px-7 py-12 text-canvas sm:px-12">
+      <div class="absolute inset-0 opacity-[0.07]" aria-hidden="true">
+        <svg width="100%" height="100%"><defs>
+          <pattern id="grid" width="28" height="28" patternUnits="userSpaceOnUse">
+            <path d="M 28 0 L 0 0 0 28" fill="none" stroke="currentColor" stroke-width="1"></path>
+          </pattern>
+        </defs><rect width="100%" height="100%" fill="url(#grid)"></rect></svg>
+      </div>
+      <div class="relative grid gap-8 md:grid-cols-[1fr_auto] md:items-center">
+        <div>
+          <p class="text-[0.68rem] font-semibold uppercase tracking-[0.16em] text-canvas/60">One essay a day</p>
+          <h2 class="mt-2 max-w-xl font-serif text-3xl font-medium leading-tight tracking-tight sm:text-4xl">
+            A small, steady stream of engineering notes — no feed, no algorithm.
+          </h2>
+          <p class="mt-3 max-w-lg text-sm leading-relaxed text-canvas/70">
+            Subscribe in your reader of choice. Every article lists its sources, GitHub is public, and the
+            generation pipeline is in the repository.
+          </p>
+        </div>
+        <div class="flex flex-col gap-3 sm:flex-row md:flex-col">
+          <a href={withBase('/rss.xml')} class="btn bg-canvas text-ink hover:bg-accent hover:text-accent-ink">
+            <Icon name="rss" size={16} /> Subscribe via RSS
+          </a>
+          <a
+            href={`${SITE.author.links.github}/signal-and-schema`}
+            target="_blank"
+            rel="noopener"
+            class="btn border border-canvas/25 text-canvas hover:border-canvas/60"
+          >
+            <Icon name="github" size={16} /> View the source
+          </a>
+        </div>
+      </div>
+    </div>
+  </section>
+</BaseLayout>

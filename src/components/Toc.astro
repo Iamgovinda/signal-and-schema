@@ -1,0 +1,81 @@
+---
+import type { MarkdownHeading } from 'astro';
+import Icon from './Icon.astro';
+
+interface Props {
+  headings: MarkdownHeading[];
+  variant?: 'sidebar' | 'inline';
+}
+
+const { headings, variant = 'sidebar' } = Astro.props;
+const visible = headings.filter((h) => h.depth === 2 || h.depth === 3);
+const show = visible.length > 1;
+---
+
+{
+  show && variant === 'sidebar' && (
+    <aside class="toc sticky top-24 hidden max-h-[calc(100vh-8rem)] overflow-auto pb-8 lg:block" aria-label="Table of contents">
+      <p class="mb-3 flex items-center gap-2 text-[0.68rem] font-semibold uppercase tracking-[0.14em] text-ink">
+        <Icon name="list" size={14} /> On this page
+      </p>
+      <ol class="space-y-0.5">
+        {visible.map((heading) => (
+          <li>
+            <a href={`#${heading.slug}`} data-depth={heading.depth}>{heading.text}</a>
+          </li>
+        ))}
+      </ol>
+    </aside>
+  )
+}
+
+{
+  show && variant === 'inline' && (
+    <details class="toc group rounded-lg border border-line bg-surface">
+      <summary class="flex cursor-pointer list-none items-center justify-between gap-2 px-4 py-3 text-sm font-medium text-ink">
+        <span class="flex items-center gap-2"><Icon name="list" size={15} /> Table of contents</span>
+        <Icon name="chevronRight" size={15} class="text-muted transition-transform group-open:rotate-90" />
+      </summary>
+      <div class="border-t border-line px-4 py-3">
+        <ol class="space-y-0.5">
+          {visible.map((heading) => (
+            <li>
+              <a href={`#${heading.slug}`} data-depth={heading.depth}>{heading.text}</a>
+            </li>
+          ))}
+        </ol>
+      </div>
+    </details>
+  )
+}
+
+<script>
+  const links = Array.from(document.querySelectorAll<HTMLAnchorElement>('.toc a[href^="#"]'));
+  if (links.length > 0) {
+    const targets = links
+      .map((link) => {
+        const id = decodeURIComponent(link.getAttribute('href')?.slice(1) ?? '');
+        const el = document.getElementById(id);
+        return el ? { link, el } : null;
+      })
+      .filter((x): x is { link: HTMLAnchorElement; el: HTMLElement } => x !== null);
+
+    const setActive = (id: string) => {
+      for (const { link, el } of targets) {
+        link.classList.toggle('is-active', el.id === id);
+      }
+    };
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        const visibleEntries = entries
+          .filter((entry) => entry.isIntersecting)
+          .sort((a, b) => a.boundingClientRect.top - b.boundingClientRect.top);
+        if (visibleEntries[0]) setActive(visibleEntries[0].target.id);
+      },
+      { rootMargin: '-88px 0px -70% 0px', threshold: 0 },
+    );
+
+    for (const { el } of targets) observer.observe(el);
+  }
+</script>

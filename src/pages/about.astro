@@ -1,0 +1,219 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import Icon from '@/components/Icon.astro';
+import { SITE } from '@/consts';
+import { getPosts } from '@/utils/posts';
+import { withBase } from '@/utils/url';
+
+const posts = await getPosts();
+const categories = new Set(posts.map((p) => p.data.category));
+
+const principles = [
+  {
+    title: 'Boring beats brittle',
+    body: 'A pipeline that runs quietly for a year is more valuable than a clever one that needs a babysitter. I optimise for operability before elegance.',
+  },
+  {
+    title: 'Measure, then move',
+    body: 'Most performance work starts with a wrong assumption. I try to read the plan, the counter, or the profile before changing a line of SQL or Spark code.',
+  },
+  {
+    title: 'Write it down',
+    body: 'If a decision is not written down, it will be rediscovered in six months by someone with less context. These notes are partly my own memory.',
+  },
+];
+
+const stack = [
+  { group: 'Languages', items: ['Python', 'SQL', 'TypeScript', 'Bash'] },
+  { group: 'Data', items: ['Apache Spark / PySpark', 'Databricks', 'Snowflake', 'Delta Lake', 'Apache Airflow', 'dbt'] },
+  { group: 'Cloud', items: ['Microsoft Azure', 'Azure Data Factory', 'Synapse', 'Docker', 'GitHub Actions'] },
+  { group: 'Craft', items: ['Data modeling', 'Testing', 'CI/CD', 'Observability', 'Documentation'] },
+];
+---
+
+<BaseLayout
+  title="About"
+  description="Gobinda Prasad Jamakatel — software and data engineer based in Nepal. What I work on, how I think about data systems, and how this blog is built."
+>
+  <section class="relative overflow-hidden border-b border-line">
+    <div class="grid-bg pointer-events-none absolute inset-0 opacity-50" aria-hidden="true"></div>
+    <div class="container-page relative py-16 md:py-24">
+      <div class="grid gap-12 lg:grid-cols-[1.15fr_0.85fr] lg:items-start">
+        <div>
+          <p class="eyebrow">About the author</p>
+          <h1 class="mt-4 font-serif text-[2.6rem] font-medium leading-[1.05] tracking-tight text-ink sm:text-6xl">
+            I build data systems,<br />
+            then write about<br />
+            <span class="italic text-accent">what broke.</span>
+          </h1>
+          <div class="mt-8 max-w-xl space-y-4 text-[1.01rem] leading-relaxed text-muted">
+            <p>
+              I'm <strong class="font-medium text-ink">{SITE.author.name}</strong>, a software engineer and data
+              engineer based in {SITE.author.location}. Most of my working life is spent around pipelines,
+              warehouses, and the glue code that holds a data platform together.
+            </p>
+            <p>
+              I care about systems that a small team can operate without heroics: clear data contracts, tests that
+              mean something, and documentation written for the person who joins next year. A lot of what I know
+              came from reading other people's post-mortems, so this blog is an attempt to return the favour.
+            </p>
+            <p>
+              The articles here are practical. Expect query plans, schema trade-offs, configuration that actually
+              ships, and the mistakes I made on the way to the version that worked.
+            </p>
+          </div>
+
+          <div class="mt-8 flex flex-wrap items-center gap-3">
+            <a href={`mailto:${SITE.author.email}`} class="btn btn-primary">
+              <Icon name="mail" size={15} /> Say hello
+            </a>
+            <a href={SITE.author.links.github} target="_blank" rel="me noopener" class="btn btn-ghost">
+              <Icon name="github" size={15} /> GitHub
+            </a>
+            <a href={SITE.author.links.linkedin} target="_blank" rel="me noopener" class="btn btn-ghost">
+              <Icon name="linkedin" size={15} /> LinkedIn
+            </a>
+          </div>
+        </div>
+
+        <aside class="lg:pt-10">
+          <div class="rounded-xl border border-line bg-surface p-6 shadow-[var(--shadow)]">
+            <div class="flex items-center gap-4 border-b border-line pb-5">
+              <span class="grid h-14 w-14 place-items-center rounded-full bg-ink font-serif text-lg font-semibold text-canvas" aria-hidden="true">
+                GJ
+              </span>
+              <div>
+                <p class="font-serif text-lg font-semibold leading-tight text-ink">{SITE.author.name}</p>
+                <p class="text-xs text-muted">{SITE.author.role} · {SITE.author.location}</p>
+              </div>
+            </div>
+            <dl class="mt-5 grid grid-cols-2 gap-4 text-center">
+              <div class="rounded-lg bg-surface-2 p-3">
+                <dt class="text-[0.6rem] uppercase tracking-widest text-muted">Articles</dt>
+                <dd class="mt-0.5 font-serif text-2xl font-semibold text-ink">{posts.length}</dd>
+              </div>
+              <div class="rounded-lg bg-surface-2 p-3">
+                <dt class="text-[0.6rem] uppercase tracking-widest text-muted">Topics</dt>
+                <dd class="mt-0.5 font-serif text-2xl font-semibold text-ink">{categories.size}</dd>
+              </div>
+            </dl>
+            <div class="mt-5">
+              <p class="text-[0.65rem] font-semibold uppercase tracking-[0.14em] text-muted">Find me</p>
+              <ul class="mt-2 space-y-2 text-sm">
+                <li>
+                  <a href={`mailto:${SITE.author.email}`} class="flex items-center gap-2 text-ink-soft hover:text-accent">
+                    <Icon name="mail" size={14} /> {SITE.author.email}
+                  </a>
+                </li>
+                <li>
+                  <a href={SITE.author.links.github} target="_blank" rel="me noopener" class="flex items-center gap-2 text-ink-soft hover:text-accent">
+                    <Icon name="github" size={14} /> github.com/iamgovinda
+                  </a>
+                </li>
+                <li>
+                  <a href={withBase('/rss.xml')} class="flex items-center gap-2 text-ink-soft hover:text-accent">
+                    <Icon name="rss" size={14} /> RSS feed
+                  </a>
+                </li>
+              </ul>
+            </div>
+          </div>
+        </aside>
+      </div>
+    </div>
+  </section>
+
+  <section class="container-page py-14">
+    <div class="grid gap-12 lg:grid-cols-[0.8fr_1.2fr]">
+      <div>
+        <p class="eyebrow">How I work</p>
+        <h2 class="mt-2 font-serif text-3xl font-medium tracking-tight text-ink">Three habits I keep coming back to</h2>
+      </div>
+      <div class="space-y-7">
+        {
+          principles.map((principle, index) => (
+            <div class="grid gap-3 border-t border-line pt-5 sm:grid-cols-[2.5rem_1fr]">
+              <span class="font-mono text-xs text-muted">{String(index + 1).padStart(2, '0')}</span>
+              <div>
+                <h3 class="font-serif text-lg font-semibold text-ink">{principle.title}</h3>
+                <p class="mt-1.5 text-sm leading-relaxed text-muted">{principle.body}</p>
+              </div>
+            </div>
+          ))
+        }
+      </div>
+    </div>
+  </section>
+
+  <section class="container-page pb-8">
+    <div class="rounded-xl border border-line bg-surface p-7 md:p-10">
+      <div class="grid gap-8 md:grid-cols-[0.7fr_1.3fr]">
+        <div>
+          <p class="eyebrow">Toolbox</p>
+          <h2 class="mt-2 font-serif text-2xl font-medium tracking-tight text-ink">What's usually open on my screen</h2>
+          <p class="mt-3 text-sm leading-relaxed text-muted">
+            Not an exhaustive CV — just the tools that show up in most of the work and most of the writing.
+          </p>
+        </div>
+        <div class="grid gap-6 sm:grid-cols-2">
+          {
+            stack.map((group) => (
+              <div>
+                <h3 class="text-[0.65rem] font-semibold uppercase tracking-[0.14em] text-muted">{group.group}</h3>
+                <ul class="mt-2 flex flex-wrap gap-x-3 gap-y-1.5 text-sm text-ink-soft">
+                  {group.items.map((item) => <li>{item}</li>)}
+                </ul>
+              </div>
+            ))
+          }
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="container-page py-14">
+    <div class="grid gap-10 lg:grid-cols-[1fr_1fr]">
+      <div class="rounded-xl border border-line bg-surface-2/50 p-7">
+        <p class="eyebrow">Colophon</p>
+        <h2 class="mt-2 font-serif text-2xl font-medium tracking-tight text-ink">How this site is built</h2>
+        <p class="mt-3 text-sm leading-relaxed text-muted">
+          Astro generates a static site, Tailwind handles the styling, and GitHub Pages serves it for free. The
+          daily publishing pipeline is Python + GitHub Actions + a configurable LLM provider. Every generated
+          article passes deterministic validation before it can be committed, and the pipeline is fully open in the
+          repository.
+        </p>
+        <ul class="mt-4 space-y-2 text-sm text-muted">
+          <li class="flex items-start gap-2"><Icon name="check" size={14} class="mt-1 text-accent" /> No trackers, no ads, no third-party fonts.</li>
+          <li class="flex items-start gap-2"><Icon name="check" size={14} class="mt-1 text-accent" /> Markdown in git; the archive is portable.</li>
+          <li class="flex items-start gap-2"><Icon name="check" size={14} class="mt-1 text-accent" /> Sources linked on every researched article.</li>
+        </ul>
+        <a
+          href={`${SITE.author.links.github}/signal-and-schema`}
+          target="_blank"
+          rel="noopener"
+          class="btn btn-ghost mt-5"
+        >
+          <Icon name="github" size={15} /> Read the source
+        </a>
+      </div>
+
+      <div class="rounded-xl border border-line p-7">
+        <p class="eyebrow">A small disclaimer</p>
+        <h2 class="mt-2 font-serif text-2xl font-medium tracking-tight text-ink">About the AI-assisted writing</h2>
+        <p class="mt-3 text-sm leading-relaxed text-muted">
+          Some articles here begin as AI-drafted content, generated from a researched brief and reviewed against a
+          checklist of technical and structural requirements. I review the output, correct what is wrong, and take
+          responsibility for what gets published. Examples use fictional companies and data unless a public source
+          is cited.
+        </p>
+        <p class="mt-3 text-sm leading-relaxed text-muted">
+          Nothing confidential — no employer, client, or customer information — appears on this site. If you spot a
+          mistake, please email me and I will correct it with an update note.
+        </p>
+        <a href={`mailto:${SITE.author.email}`} class="mt-4 inline-flex items-center gap-1.5 text-sm font-medium text-accent hover:underline">
+          Report a correction <Icon name="arrowRight" size={14} />
+        </a>
+      </div>
+    </div>
+  </section>
+</BaseLayout>

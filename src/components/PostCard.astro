@@ -1,0 +1,138 @@
+---
+import type { Post } from '@/utils/posts';
+import { getCategory, getReadingTime, getTagSlug, postUrl } from '@/utils/posts';
+import { formatDate, withBase } from '@/utils/url';
+import Icon from './Icon.astro';
+
+interface Props {
+  post: Post;
+  variant?: 'list' | 'card' | 'featured';
+  index?: number;
+}
+
+const { post, variant = 'list', index } = Astro.props;
+const category = getCategory(post);
+const { title, description, pubDate, tags } = post.data;
+const href = withBase(postUrl(post));
+const minutes = getReadingTime(post);
+---
+
+{
+  variant === 'featured' ? (
+    <article class="group relative overflow-hidden rounded-xl border border-line bg-surface">
+      <div class="grid gap-0 md:grid-cols-[1.1fr_0.9fr]">
+        <div class="relative z-10 flex flex-col justify-between p-7 sm:p-10">
+          <div>
+            <div class="flex flex-wrap items-center gap-3 text-xs">
+              <span class="rounded-full bg-accent-soft px-2.5 py-1 font-semibold uppercase tracking-[0.1em] text-accent">
+                Featured
+              </span>
+              <a
+                href={withBase(`/categories/${category.slug}/`)}
+                class="font-medium text-muted transition-colors hover:text-ink"
+              >
+                {category.name}
+              </a>
+              <span class="text-line-strong" aria-hidden="true">/</span>
+              <time datetime={pubDate.toISOString()} class="text-muted">{formatDate(pubDate)}</time>
+            </div>
+            <h2 class="mt-5 font-serif text-[1.85rem] font-semibold leading-[1.15] tracking-tight text-ink sm:text-[2.35rem]">
+              <a href={href} class="after:absolute after:inset-0 after:content-[''] group-hover:text-accent">
+                {title}
+              </a>
+            </h2>
+            <p class="mt-4 max-w-xl text-[0.95rem] leading-relaxed text-muted">{description}</p>
+          </div>
+          <div class="mt-8 flex flex-wrap items-center gap-x-4 gap-y-2 text-xs text-muted">
+            <span class="inline-flex items-center gap-1.5"><Icon name="clock" size={14} /> {minutes}</span>
+            <span class="inline-flex items-center gap-1.5"><Icon name="tag" size={14} /> {tags.slice(0, 2).join(' · ')}</span>
+            <span class="ml-auto hidden items-center gap-1 font-medium text-ink sm:flex">
+              Read article <Icon name="arrowRight" size={14} />
+            </span>
+          </div>
+        </div>
+        <div
+          class="relative min-h-[11rem] overflow-hidden border-t border-line bg-surface-2 md:border-l md:border-t-0"
+          aria-hidden="true"
+        >
+          <div class="grid-bg absolute inset-0 opacity-70"></div>
+          <div
+            class="absolute left-1/2 top-1/2 h-40 w-40 -translate-x-1/2 -translate-y-1/2 rounded-full opacity-20 blur-2xl"
+            style={`background:${category.accent}`}
+          />
+          <div class="absolute inset-0 grid place-items-center p-8">
+            <div class="w-full max-w-[15rem] rounded-lg border border-line bg-canvas/80 p-4 font-mono text-[0.65rem] leading-relaxed text-muted shadow-sm backdrop-blur">
+              <div class="mb-2 flex gap-1.5">
+                <span class="h-1.5 w-1.5 rounded-full bg-accent/70"></span>
+                <span class="h-1.5 w-1.5 rounded-full bg-line-strong"></span>
+                <span class="h-1.5 w-1.5 rounded-full bg-line-strong"></span>
+              </div>
+              <p class="text-accent">$ cat reading-list.md</p>
+              <p class="mt-1">→ {category.shortName.toLowerCase().replace(/[^a-z0-9]+/g, '-')}.md</p>
+              <p>→ 1 new essay / day</p>
+              <p class="mt-1 text-ink"># no fluff, just notes</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </article>
+  ) : variant === 'card' ? (
+    <article class="group flex h-full flex-col rounded-lg border border-line bg-surface p-6 transition-all hover:-translate-y-0.5 hover:border-line-strong hover:shadow-[var(--shadow)]">
+      <div class="flex items-center justify-between gap-3 text-[0.7rem] font-medium">
+        <a
+          href={withBase(`/categories/${category.slug}/`)}
+          class="uppercase tracking-[0.1em] text-accent"
+        >
+          {category.shortName}
+        </a>
+        <time datetime={pubDate.toISOString()} class="text-muted">{formatDate(pubDate, 'short')}</time>
+      </div>
+      <h3 class="mt-3 font-serif text-xl font-semibold leading-snug tracking-tight text-ink">
+        <a href={href} class="after:absolute after:content-[''] group-hover:text-accent">{title}</a>
+      </h3>
+      <p class="mt-2.5 line-clamp-3 text-sm leading-relaxed text-muted">{description}</p>
+      <div class="mt-auto flex items-center gap-3 pt-5 text-xs text-muted">
+        <span class="inline-flex items-center gap-1.5"><Icon name="clock" size={13} /> {minutes}</span>
+        <span aria-hidden="true">·</span>
+        <span class="truncate">{tags[0]}</span>
+        <Icon name="arrowUpRight" size={14} class="ml-auto text-ink opacity-0 transition-opacity group-hover:opacity-100" />
+      </div>
+    </article>
+  ) : (
+    <article class="group grid gap-x-8 gap-y-3 border-t border-line py-7 sm:grid-cols-[7.5rem_1fr]">
+      <div class="flex items-center gap-3 text-xs text-muted sm:flex-col sm:items-start sm:gap-1.5 sm:pt-1">
+        <time datetime={pubDate.toISOString()} class="font-medium tabular-nums">{formatDate(pubDate, 'short')}</time>
+        <span class="inline-flex items-center gap-1.5"><Icon name="clock" size={12} /> {minutes}</span>
+      </div>
+      <div>
+        <div class="flex items-center gap-2">
+          <a
+            href={withBase(`/categories/${category.slug}/`)}
+            class="text-[0.68rem] font-semibold uppercase tracking-[0.12em] text-accent"
+          >
+            {category.shortName}
+          </a>
+        </div>
+        <h3 class="mt-1.5 font-serif text-[1.3rem] font-semibold leading-snug tracking-tight text-ink">
+          <a href={href} class="group-hover:text-accent">{title}</a>
+        </h3>
+        <p class="mt-1.5 text-sm leading-relaxed text-muted">{description}</p>
+        <div class="mt-3 flex flex-wrap items-center gap-2">
+          {tags.slice(0, 3).map((tag) => (
+            <a
+              href={withBase(`/tags/${getTagSlug(tag)}/`)}
+              class="text-[0.7rem] text-muted transition-colors hover:text-accent"
+            >
+              #{tag.toLowerCase().replace(/\s+/g, '-')}
+            </a>
+          ))}
+          {typeof index === 'number' && (
+            <span class="ml-auto hidden font-mono text-[0.65rem] text-line-strong sm:block">
+              {String(index + 1).padStart(2, '0')}
+            </span>
+          )}
+        </div>
+      </div>
+    </article>
+  )
+}

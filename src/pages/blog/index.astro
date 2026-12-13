@@ -1,0 +1,50 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import BlogListPage from '@/components/BlogListPage.astro';
+import { getCategoriesWithPosts, getPosts } from '@/utils/posts';
+import { withBase } from '@/utils/url';
+
+const PER_PAGE = 9;
+const all = await getPosts();
+const posts = all.slice(0, PER_PAGE);
+const totalPages = Math.max(1, Math.ceil(all.length / PER_PAGE));
+const categories = getCategoriesWithPosts(all);
+---
+
+<BaseLayout
+  title="All articles"
+  description="Every essay on Signal & Schema: data engineering, Spark, SQL, cloud architecture, AI systems, and software craft."
+>
+  <section class="border-b border-line">
+    <div class="container-page py-14 md:py-20">
+      <p class="eyebrow">The archive, newest first</p>
+      <div class="mt-3 flex flex-wrap items-end justify-between gap-6">
+        <div>
+          <h1 class="font-serif text-4xl font-medium tracking-tight text-ink sm:text-5xl">All articles</h1>
+          <p class="mt-4 max-w-2xl text-[0.98rem] leading-relaxed text-muted">
+            Practical notes on building data systems: architecture decisions, working code, and the failure modes
+            nobody puts in the slide deck.
+          </p>
+        </div>
+        <div class="text-sm text-muted">
+          <span class="font-serif text-2xl font-semibold text-ink">{all.length}</span>
+          <span class="ml-1">articles</span>
+        </div>
+      </div>
+
+      <div class="mt-8 flex flex-wrap items-center gap-2">
+        <a href={withBase('/blog/')} class="chip border-ink !text-ink">All</a>
+        {
+          categories.map((category) => (
+            <a href={withBase(`/categories/${category.slug}/`)} class="chip">
+              {category.shortName}
+              <span class="font-mono text-[0.65rem] opacity-60">{category.count}</span>
+            </a>
+          ))
+        }
+      </div>
+    </div>
+  </section>
+
+  <BlogListPage posts={posts} currentPage={1} totalPages={totalPages} total={all.length} perPage={PER_PAGE} />
+</BaseLayout>

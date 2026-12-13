@@ -1,0 +1,187 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import Icon from '@/components/Icon.astro';
+---
+
+<BaseLayout title="Search" description="Search every article on Signal & Schema." noindex>
+  <section class="border-b border-line">
+    <div class="container-page py-14 md:py-20">
+      <p class="eyebrow">Find a note</p>
+      <h1 class="mt-3 font-serif text-4xl font-medium tracking-tight text-ink sm:text-5xl">Search</h1>
+      <p class="mt-4 max-w-2xl text-[0.98rem] leading-relaxed text-muted">
+        Full-text search over titles, descriptions, tags, and article bodies. Everything runs in your browser —
+        no query ever leaves this page.
+      </p>
+
+      <div class="mt-8 max-w-2xl">
+        <div class="flex items-center gap-3 rounded-xl border border-line bg-surface px-4 py-3 shadow-sm focus-within:border-line-strong">
+          <Icon name="search" size={19} class="text-muted" />
+          <label for="search-input" class="sr-only">Search articles</label>
+          <input
+            id="search-input"
+            type="search"
+            name="q"
+            placeholder="Try “spark shuffle”, “idempotent”, “dbt tests”…"
+            autocomplete="off"
+            spellcheck="false"
+            class="min-w-0 flex-1 bg-transparent text-[0.95rem] text-ink placeholder:text-muted/70 focus:outline-none"
+          />
+          <kbd class="hidden rounded border border-line bg-surface-2 px-1.5 py-0.5 font-mono text-[0.65rem] text-muted sm:block">/</kbd>
+        </div>
+        <div class="mt-3 flex flex-wrap items-center gap-2 text-xs text-muted">
+          <span>Popular:</span>
+          <button type="button" class="chip" data-suggest="pyspark">PySpark</button>
+          <button type="button" class="chip" data-suggest="data modeling">Data modeling</button>
+          <button type="button" class="chip" data-suggest="airflow">Airflow</button>
+          <button type="button" class="chip" data-suggest="dbt">dbt</button>
+          <button type="button" class="chip" data-suggest="llm">LLM</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="container-page py-10">
+    <div class="mx-auto max-w-3xl">
+      <div class="mb-4 flex items-center justify-between text-xs text-muted">
+        <p id="search-status" aria-live="polite">Loading index…</p>
+        <p id="search-count"></p>
+      </div>
+      <div id="search-results" class="space-y-1"></div>
+
+      <template id="result-template">
+        <a class="group block rounded-lg border border-transparent px-3 py-4 transition-colors hover:border-line hover:bg-surface">
+          <div class="flex items-center gap-2 text-[0.65rem] font-semibold uppercase tracking-[0.12em] text-accent">
+            <span data-category></span>
+            <span class="text-line-strong">·</span>
+            <span data-date class="text-muted"></span>
+          </div>
+          <h2 class="mt-1 font-serif text-lg font-semibold leading-snug text-ink group-hover:text-accent" data-title></h2>
+          <p class="mt-1 line-clamp-2 text-sm leading-relaxed text-muted" data-snippet></p>
+          <div class="mt-2 flex flex-wrap gap-1.5" data-tags></div>
+        </a>
+      </template>
+    </div>
+  </section>
+
+  <script>
+    type SearchDoc = {
+      title: string;
+      description: string;
+      category: string;
+      tags: string[];
+      url: string;
+      date: string;
+      body: string;
+    };
+
+    const input = document.getElementById('search-input') as HTMLInputElement | null;
+    const results = document.getElementById('search-results');
+    const status = document.getElementById('search-status');
+    const count = document.getElementById('search-count');
+    const template = document.getElementById('result-template') as HTMLTemplateElement | null;
+    const indexUrl = `${import.meta.env.BASE_URL.replace(/\/+$/, '')}/search-index.json`;
+
+    let docs: SearchDoc[] = [];
+
+    const normalize = (value: string) => value.toLowerCase().replace(/[^a-z0-9\s+#.-]/g, ' ');
+
+    function score(doc: SearchDoc, terms: string[]): number {
+      const title = normalize(doc.title);
+      const description = normalize(doc.description);
+      const tags = normalize(doc.tags.join(' '));
+      const body = normalize(doc.body);
+      let total = 0;
+      for (const term of terms) {
+        if (title.includes(term)) total += 12;
+        if (tags.includes(term)) total += 6;
+        if (description.includes(term)) total += 4;
+        const occurrences = body.split(term).length - 1;
+        total += Math.min(occurrences, 8);
+      }
+      return total;
+    }
+
+    function snippet(doc: SearchDoc, terms: string[]): string {
+      const source = doc.body || doc.description;
+      const lower = source.toLowerCase();
+      const at = terms.map((t) => lower.indexOf(t)).filter((i) => i >= 0).sort((a, b) => a - b)[0];
+      if (at === undefined) return doc.description;
+      const start = Math.max(0, at - 90);
+      const end = Math.min(source.length, at + 180);
+      return `${start > 0 ? '…' : ''}${source.slice(start, end).trim()}${end < source.length ? '…' : ''}`;
+    }
+
+    function render(query: string) {
+      if (!results || !status || !count || !template) return;
+      const terms = normalize(query).split(/\s+/).filter((t) => t.length > 1);
+      results.innerHTML = '';
+      if (terms.length === 0) {
+        status.textContent = 'Type to search across the archive.';
+        count.textContent = `${docs.length} articles indexed`;
+        return;
+      }
+      const ranked = docs
+        .map((doc) => ({ doc, score: score(doc, terms) }))
+        .filter((entry) => entry.score > 0)
+        .sort((a, b) => b.score - a.score)
+        .slice(0, 20);
+
+      status.textContent = ranked.length === 0 ? 'No matches.' : `Results for “${query.trim()}”`;
+      count.textContent = `${ranked.length} ${ranked.length === 1 ? 'article' : 'articles'}`;
+
+      for (const { doc } of ranked) {
+        const fragment = template.content.cloneNode(true) as DocumentFragment;
+        const anchor = fragment.querySelector('a') as HTMLAnchorElement;
+        anchor.href = doc.url;
+        fragment.querySelector('[data-category]')!.textContent = doc.category;
+        fragment.querySelector('[data-date]')!.textContent = doc.date;
+        fragment.querySelector('[data-title]')!.textContent = doc.title;
+        fragment.querySelector('[data-snippet]')!.textContent = snippet(doc, terms);
+        const tags = fragment.querySelector('[data-tags]')!;
+        for (const tag of doc.tags.slice(0, 4)) {
+          const span = document.createElement('span');
+          span.className = 'chip !py-0.5 !text-[0.65rem]';
+          span.textContent = `#${tag}`;
+          tags.appendChild(span);
+        }
+        results.appendChild(fragment);
+      }
+    }
+
+    fetch(indexUrl)
+      .then((response) => {
+        if (!response.ok) throw new Error(`HTTP ${response.status}`);
+        return response.json() as Promise<SearchDoc[]>;
+      })
+      .then((data) => {
+        docs = data;
+        if (status) status.textContent = 'Type to search across the archive.';
+        if (count) count.textContent = `${docs.length} articles indexed`;
+        const params = new URLSearchParams(window.location.search);
+        const initial = params.get('q') ?? '';
+        if (input) input.value = initial;
+        render(initial);
+      })
+      .catch(() => {
+        if (status) status.textContent = 'Search index could not be loaded.';
+      });
+
+    input?.addEventListener('input', () => render(input.value));
+    document.addEventListener('keydown', (event) => {
+      if (event.key === '/' && document.activeElement !== input) {
+        event.preventDefault();
+        input?.focus();
+      }
+    });
+    document.querySelectorAll<HTMLButtonElement>('[data-suggest]').forEach((button) => {
+      button.addEventListener('click', () => {
+        const value = button.dataset.suggest ?? '';
+        if (input) {
+          input.value = value;
+          input.focus();
+        }
+        render(value);
+      });
+    });
+  </script>
+</BaseLayout>

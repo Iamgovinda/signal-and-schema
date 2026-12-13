@@ -1,0 +1,116 @@
+---
+import { CATEGORIES, SITE } from '@/consts';
+import { withBase } from '@/utils/url';
+import Icon from './Icon.astro';
+
+const year = new Date().getUTCFullYear();
+const featuredCategories = CATEGORIES.slice(0, 6);
+---
+
+<footer class="mt-24 border-t border-line bg-surface/50">
+  <div class="container-page py-14">
+    <div class="grid gap-12 md:grid-cols-12">
+      <div class="md:col-span-5">
+        <a href={withBase('/')} class="inline-flex items-center gap-2.5">
+          <span class="grid h-7 w-7 place-items-center rounded-md bg-accent text-accent-ink" aria-hidden="true">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4">
+              <path d="M4 18V9M10 18V5M16 18v-6M22 18V8" stroke-linecap="round" />
+            </svg>
+          </span>
+          <span class="font-serif text-lg font-semibold tracking-tight">Signal &amp; Schema</span>
+        </a>
+        <p class="mt-4 max-w-sm text-sm leading-relaxed text-muted">
+          A working notebook on data engineering, cloud platforms, and the craft of building systems that stay
+          understandable.
+        </p>
+        <p class="mt-4 text-sm text-muted">
+          Written by <a href={withBase('/about/')} class="link-underline text-ink">{SITE.author.name}</a
+          >, {SITE.author.role.toLowerCase()} in {SITE.author.location}.
+        </p>
+        <div class="mt-6 flex items-center gap-2">
+          <a
+            href={SITE.author.links.github}
+            class="grid h-9 w-9 place-items-center rounded-md border border-line text-muted transition-colors hover:border-ink hover:text-ink"
+            aria-label="GitHub profile"
+            rel="me noopener"
+            target="_blank"
+          >
+            <Icon name="github" size={17} />
+          </a>
+          <a
+            href={SITE.author.links.linkedin}
+            class="grid h-9 w-9 place-items-center rounded-md border border-line text-muted transition-colors hover:border-ink hover:text-ink"
+            aria-label="LinkedIn profile"
+            rel="me noopener"
+            target="_blank"
+          >
+            <Icon name="linkedin" size={17} />
+          </a>
+          <a
+            href={withBase('/rss.xml')}
+            class="grid h-9 w-9 place-items-center rounded-md border border-line text-muted transition-colors hover:border-ink hover:text-ink"
+            aria-label="RSS feed"
+          >
+            <Icon name="rss" size={17} />
+          </a>
+          <a
+            href={`mailto:${SITE.author.email}`}
+            class="grid h-9 w-9 place-items-center rounded-md border border-line text-muted transition-colors hover:border-ink hover:text-ink"
+            aria-label="Email"
+          >
+            <Icon name="mail" size={17} />
+          </a>
+        </div>
+      </div>
+
+      <div class="md:col-span-2 md:col-start-7">
+        <h2 class="text-xs font-semibold uppercase tracking-[0.14em] text-ink">Explore</h2>
+        <ul class="mt-4 space-y-2.5 text-sm text-muted">
+          <li><a href={withBase('/blog/')} class="hover:text-accent">All articles</a></li>
+          <li><a href={withBase('/archive/')} class="hover:text-accent">Archive</a></li>
+          <li><a href={withBase('/categories/')} class="hover:text-accent">Categories</a></li>
+          <li><a href={withBase('/tags/')} class="hover:text-accent">Tags</a></li>
+          <li><a href={withBase('/search/')} class="hover:text-accent">Search</a></li>
+          <li><a href={withBase('/about/')} class="hover:text-accent">About</a></li>
+        </ul>
+      </div>
+
+      <div class="md:col-span-3">
+        <h2 class="text-xs font-semibold uppercase tracking-[0.14em] text-ink">Topics</h2>
+        <ul class="mt-4 space-y-2.5 text-sm text-muted">
+          {
+            featuredCategories.map((category) => (
+              <li>
+                <a href={withBase(`/categories/${category.slug}/`)} class="hover:text-accent">
+                  {category.name}
+                </a>
+              </li>
+            ))
+          }
+        </ul>
+      </div>
+
+      <div class="md:col-span-2">
+        <h2 class="text-xs font-semibold uppercase tracking-[0.14em] text-ink">Follow</h2>
+        <ul class="mt-4 space-y-2.5 text-sm text-muted">
+          <li><a href={withBase('/rss.xml')} class="hover:text-accent">RSS feed</a></li>
+          <li><a href={withBase('/sitemap-index.xml')} class="hover:text-accent">Sitemap</a></li>
+          <li>
+            <a href={`${SITE.author.links.github}/signal-and-schema`} class="hover:text-accent" rel="noopener" target="_blank">
+              Source
+            </a>
+          </li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="mt-12 flex flex-col gap-3 border-t border-line pt-6 text-xs text-muted sm:flex-row sm:items-center sm:justify-between">
+      <p>© {year} {SITE.author.name}. All opinions are my own.</p>
+      <p class="flex items-center gap-1.5">
+        Built with <a href="https://astro.build" class="link-underline" rel="noopener" target="_blank">Astro</a>
+        <span aria-hidden="true">·</span>
+        Drafted by a human, sharpened by AI
+      </p>
+    </div>
+  </div>
+</footer>

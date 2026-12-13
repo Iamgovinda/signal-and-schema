@@ -1,0 +1,206 @@
+name: Daily AI blog
+
+on:
+  schedule:
+    # 07:00 Nepal Time (UTC+05:45).
+    - cron: '15 1 * * *'
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: Publishing mode
+        type: choice
+        options: [automatic, approval, approve]
+        default: automatic
+      draft_slug:
+        description: Draft slug to publish when mode is approve
+        type: string
+        required: false
+
+concurrency:
+  group: daily-blog-${{ github.ref }}
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      pages: write
+      id-token: write
+    outputs:
+      status: ${{ steps.generate.outputs.status }}
+      title: ${{ steps.generate.outputs.title }}
+      article_path: ${{ steps.generate.outputs.article_path }}
+      commit_sha: ${{ steps.commit.outputs.sha }}
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+          cache: pip
+          cache-dependency-path: requirements.txt
+
+      - name: Install pipeline dependencies
+        run: python -m pip install -r requirements.txt
+
+      - name: Generate and validate article
+        id: generate
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+          PUBLISH_MODE: ${{ inputs.mode || 'automatic' }}
+          DRAFT_SLUG: ${{ inputs.draft_slug || '' }}
+        run: |
+          if [ "$PUBLISH_MODE" = "approve" ]; then
+            test -n "$DRAFT_SLUG"
+            python -m scripts.publish --approve "$DRAFT_SLUG" --verbose
+          else
+            python -m scripts.publish --mode "$PUBLISH_MODE" --verbose
+          fi
+          if [ -f "$GITHUB_OUTPUT" ]; then
+            grep -E '^(status|title|article_path)=' "$GITHUB_OUTPUT" || true
+          fi
+
+      - name: Validate generated Markdown
+        if: steps.generate.outputs.status == 'published' || steps.generate.outputs.status == 'draft'
+        env:
+          ARTICLE_PATH: ${{ steps.generate.outputs.article_path }}
+        run: python scripts/content_validator.py "$ARTICLE_PATH"
+
+      - name: Commit article and topic history
+        id: commit
+        if: steps.generate.outputs.status == 'published' || steps.generate.outputs.status == 'draft'
+        env:
+          ARTICLE_TITLE: ${{ steps.generate.outputs.title }}
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add src/content/blog drafts data/topic_history.json
+          if ! git diff --cached --quiet; then
+            git commit -m "Publish: ${ARTICLE_TITLE}"
+            git push
+          fi
+          echo "sha=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
+
+      - name: Set up Node
+        if: steps.generate.outputs.status == 'published' || steps.generate.outputs.status == 'already_published'
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+
+      - name: Install website dependencies
+        if: steps.generate.outputs.status == 'published' || steps.generate.outputs.status == 'already_published'
+        run: npm ci
+
+      - name: Build website
+        if: steps.generate.outputs.status == 'published' || steps.generate.outputs.status == 'already_published'
+        env:
+          SITE_URL: ${{ vars.SITE_URL || 'https://iamgovinda.github.io' }}
+          BASE_PATH: ${{ vars.BASE_PATH || '/signal-and-schema' }}
+        run: npm run build
+
+      - name: Upload Pages artifact
+        if: steps.generate.outputs.status == 'published' || steps.generate.outputs.status == 'already_published'
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: dist
+
+      - name: Save publication report
+        if: always() && hashFiles('reports/generation.json') != ''
+        uses: actions/upload-artifact@v4
+        with:
+          name: publication-report
+          path: reports/generation.json
+          if-no-files-found: ignore
+          retention-days: 7
+
+  deploy:
+    if: needs.publish.outputs.status == 'published' || needs.publish.outputs.status == 'already_published'
+    needs: publish
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
+
+  notify-success:
+    if: needs.publish.outputs.status == 'published' && needs.deploy.result == 'success'
+    needs: [publish, deploy]
+    runs-on: ubuntu-latest
+    permissions:
+      actions: read
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install -r requirements.txt
+      - uses: actions/download-artifact@v4
+        with:
+          name: publication-report
+          path: reports
+      - name: Send publication email
+        env:
+          GMAIL_SENDER: ${{ secrets.GMAIL_SENDER }}
+          GMAIL_APP_PASSWORD: ${{ secrets.GMAIL_APP_PASSWORD }}
+          GMAIL_RECIPIENT: ${{ secrets.GMAIL_RECIPIENT }}
+        run: python -m scripts.gmail_notifier --mode success --commit-sha "${{ needs.publish.outputs.commit_sha }}"
+
+  notify-draft:
+    if: needs.publish.outputs.status == 'draft'
+    needs: publish
+    runs-on: ubuntu-latest
+    permissions:
+      actions: read
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install -r requirements.txt
+      - uses: actions/download-artifact@v4
+        with:
+          name: publication-report
+          path: reports
+      - name: Email draft preview
+        env:
+          GMAIL_SENDER: ${{ secrets.GMAIL_SENDER }}
+          GMAIL_APP_PASSWORD: ${{ secrets.GMAIL_APP_PASSWORD }}
+          GMAIL_RECIPIENT: ${{ secrets.GMAIL_RECIPIENT }}
+        run: python -m scripts.gmail_notifier --mode draft
+
+  notify-failure:
+    if: always() && (needs.publish.result == 'failure' || needs.deploy.result == 'failure')
+    needs: [publish, deploy]
+    runs-on: ubuntu-latest
+    permissions:
+      actions: read
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install -r requirements.txt
+      - name: Send failure email
+        env:
+          GMAIL_SENDER: ${{ secrets.GMAIL_SENDER }}
+          GMAIL_APP_PASSWORD: ${{ secrets.GMAIL_APP_PASSWORD }}
+          GMAIL_RECIPIENT: ${{ secrets.GMAIL_RECIPIENT }}
+          FAILED_STAGE: ${{ needs.deploy.result == 'failure' && 'deployment' || 'generation, validation, commit, or build' }}
+          FAILURE_SUMMARY: The daily publishing workflow failed. Review the failed job step for details.
+        run: python -m scripts.gmail_notifier --mode failure

@@ -1,0 +1,33 @@
+---
+import type { Category } from '@/consts';
+import { withBase } from '@/utils/url';
+import Icon from './Icon.astro';
+
+interface Props {
+  category: Category;
+  count?: number;
+}
+
+const { category, count } = Astro.props;
+---
+
+<a
+  href={withBase(`/categories/${category.slug}/`)}
+  class="group relative flex h-full flex-col overflow-hidden rounded-lg border border-line bg-surface p-5 transition-all hover:-translate-y-0.5 hover:border-line-strong hover:shadow-[var(--shadow)]"
+>
+  <span
+    class="absolute inset-x-0 top-0 h-0.5 opacity-0 transition-opacity group-hover:opacity-100"
+    style={`background:${category.accent}`}
+    aria-hidden="true"
+  ></span>
+  <div class="flex items-center justify-between">
+    <span class="font-mono text-[0.65rem] uppercase tracking-widest text-muted">
+      {String(count ?? 0).padStart(2, '0')} {count === 1 ? 'post' : 'posts'}
+    </span>
+    <Icon name="arrowUpRight" size={14} class="text-muted transition-colors group-hover:text-accent" />
+  </div>
+  <h3 class="mt-3 font-serif text-lg font-semibold leading-tight tracking-tight text-ink group-hover:text-accent">
+    {category.name}
+  </h3>
+  <p class="mt-2 line-clamp-2 text-[0.8rem] leading-relaxed text-muted">{category.description}</p>
+</a>

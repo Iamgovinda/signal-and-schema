@@ -1,0 +1,76 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import Icon from '@/components/Icon.astro';
+import { getCategory, getPosts, getReadingTime } from '@/utils/posts';
+import { formatDate, withBase } from '@/utils/url';
+
+const posts = await getPosts();
+const byYear = new Map<number, typeof posts>();
+for (const post of posts) {
+  const year = post.data.pubDate.getUTCFullYear();
+  if (!byYear.has(year)) byYear.set(year, []);
+  byYear.get(year)!.push(post);
+}
+const years = [...byYear.keys()].sort((a, b) => b - a);
+---
+
+<BaseLayout title="Archive" description="The complete archive of Signal & Schema, grouped by year.">
+  <section class="border-b border-line">
+    <div class="container-page py-14 md:py-20">
+      <p class="eyebrow">Everything, chronologically</p>
+      <h1 class="mt-3 font-serif text-4xl font-medium tracking-tight text-ink sm:text-5xl">Archive</h1>
+      <p class="mt-4 max-w-2xl text-[0.98rem] leading-relaxed text-muted">
+        {posts.length} articles across {years.length} {years.length === 1 ? 'year' : 'years'}. No deletions, no
+        silent edits — corrections get an “updated” date.
+      </p>
+    </div>
+  </section>
+
+  <section class="container-page py-12">
+    <div class="mx-auto max-w-4xl">
+      {
+        years.map((year) => (
+          <section class="mb-12 last:mb-0" aria-labelledby={`year-${year}`}>
+            <div class="mb-3 flex items-baseline gap-4 border-b border-line pb-2">
+              <h2 id={`year-${year}`} class="font-serif text-3xl font-semibold tracking-tight text-ink">
+                {year}
+              </h2>
+              <span class="font-mono text-[0.65rem] uppercase tracking-widest text-muted">
+                {byYear.get(year)!.length} posts
+              </span>
+            </div>
+            <ul class="divide-y divide-line">
+              {byYear.get(year)!.map((post) => {
+                const category = getCategory(post);
+                return (
+                  <li>
+                    <a
+                      href={withBase(`/blog/${post.id}/`)}
+                      class="group grid gap-2 py-4 sm:grid-cols-[5.5rem_1fr_auto] sm:items-baseline sm:gap-5"
+                    >
+                      <time datetime={post.data.pubDate.toISOString()} class="font-mono text-[0.7rem] text-muted">
+                        {formatDate(post.data.pubDate, 'short')}
+                      </time>
+                      <span>
+                        <span class="block font-serif text-[1.05rem] font-medium leading-snug text-ink group-hover:text-accent">
+                          {post.data.title}
+                        </span>
+                        <span class="mt-0.5 block text-[0.7rem] uppercase tracking-[0.1em] text-muted">
+                          {category.shortName}
+                        </span>
+                      </span>
+                      <span class="hidden items-center gap-1.5 text-xs text-muted sm:flex">
+                        {getReadingTime(post)}
+                        <Icon name="arrowUpRight" size={13} class="opacity-0 transition-opacity group-hover:opacity-100" />
+                      </span>
+                    </a>
+                  </li>
+                );
+              })}
+            </ul>
+          </section>
+        ))
+      }
+    </div>
+  </section>
+</BaseLayout>

@@ -1,0 +1,90 @@
+---
+import Icon from './Icon.astro';
+
+interface Props {
+  url: string;
+  title: string;
+}
+
+const { url, title } = Astro.props;
+const encodedUrl = encodeURIComponent(url);
+const encodedTitle = encodeURIComponent(title);
+
+const links = [
+  {
+    label: 'Share on X',
+    text: 'X',
+    href: `https://twitter.com/intent/tweet?text=${encodedTitle}&url=${encodedUrl}`,
+    icon: null,
+  },
+  {
+    label: 'Share on LinkedIn',
+    text: 'LinkedIn',
+    href: `https://www.linkedin.com/sharing/share-offsite/?url=${encodedUrl}`,
+    icon: 'linkedin' as const,
+  },
+  {
+    label: 'Discuss on Hacker News',
+    text: 'HN',
+    href: `https://news.ycombinator.com/submitlink?u=${encodedUrl}&t=${encodedTitle}`,
+    icon: null,
+  },
+];
+---
+
+<div class="flex flex-wrap items-center gap-2" data-share>
+  <span class="mr-1 text-xs font-medium uppercase tracking-[0.12em] text-muted">Share</span>
+  {
+    links.map((link) => (
+      <a
+        href={link.href}
+        target="_blank"
+        rel="noopener noreferrer"
+        class="inline-flex h-8 items-center gap-1.5 rounded-md border border-line bg-surface px-2.5 text-xs font-medium text-muted transition-colors hover:border-ink hover:text-ink"
+        aria-label={link.label}
+        title={link.label}
+      >
+        {link.icon ? <Icon name={link.icon} size={13} /> : null}
+        {link.text}
+      </a>
+    ))
+  }
+  <button
+    type="button"
+    data-copy-link
+    data-url={url}
+    class="inline-flex h-8 items-center gap-1.5 rounded-md border border-line bg-surface px-2.5 text-xs font-medium text-muted transition-colors hover:border-ink hover:text-ink"
+    aria-label="Copy article link"
+  >
+    <span data-copy-idle class="inline-flex items-center gap-1.5"><Icon name="copy" size={13} /> Copy</span>
+    <span data-copy-done class="hidden items-center gap-1.5 text-accent"><Icon name="check" size={13} /> Copied</span>
+  </button>
+</div>
+
+<script>
+  document.querySelectorAll<HTMLButtonElement>('[data-copy-link]').forEach((button) => {
+    button.addEventListener('click', async () => {
+      const url = button.dataset.url ?? window.location.href;
+      try {
+        await navigator.clipboard.writeText(url);
+      } catch {
+        const input = document.createElement('input');
+        input.value = url;
+        document.body.appendChild(input);
+        input.select();
+        document.execCommand('copy');
+        input.remove();
+      }
+      const idle = button.querySelector('[data-copy-idle]');
+      const done = button.querySelector('[data-copy-done]');
+      idle?.classList.add('hidden');
+      done?.classList.remove('hidden');
+      done?.classList.add('inline-flex');
+      window.setTimeout(() => {
+        done?.classList.add('hidden');
+        done?.classList.remove('inline-flex');
+        idle?.classList.remove('hidden');
+      }, 1800);
+    });
+  });
+</script>

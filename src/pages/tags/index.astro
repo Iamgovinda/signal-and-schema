@@ -1,0 +1,47 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import { getAllTags } from '@/utils/posts';
+import { withBase } from '@/utils/url';
+
+const tags = await getAllTags();
+const sorted = [...tags.entries()];
+const max = Math.max(1, ...sorted.map(([, v]) => v.count));
+---
+
+<BaseLayout title="Tags" description="Every tag used across Signal & Schema articles.">
+  <section class="border-b border-line">
+    <div class="container-page py-14 md:py-20">
+      <p class="eyebrow">Index</p>
+      <h1 class="mt-3 font-serif text-4xl font-medium tracking-tight text-ink sm:text-5xl">Tags</h1>
+      <p class="mt-4 max-w-2xl text-[0.98rem] leading-relaxed text-muted">
+        A flatter way into the archive. Sizes reflect how often a tag appears.
+      </p>
+    </div>
+  </section>
+
+  <section class="container-page py-12">
+    <div class="mx-auto max-w-4xl">
+      {
+        sorted.length === 0 ? (
+          <p class="text-sm text-muted">No tags yet.</p>
+        ) : (
+          <div class="flex flex-wrap gap-2.5">
+            {sorted.map(([slug, tag]) => {
+              const weight = tag.count / max;
+              return (
+                <a
+                  href={withBase(`/tags/${slug}/`)}
+                  class="rounded-full border border-line bg-surface px-3.5 py-1.5 font-medium text-ink-soft transition-colors hover:border-accent hover:bg-accent-soft hover:text-accent"
+                  style={`font-size:${(0.8 + weight * 0.35).toFixed(2)}rem`}
+                >
+                  #{tag.label}
+                  <span class="ml-1 font-mono text-[0.65rem] text-muted">{tag.count}</span>
+                </a>
+              );
+            })}
+          </div>
+        )
+      }
+    </div>
+  </section>
+</BaseLayout>

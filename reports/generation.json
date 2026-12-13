@@ -1,0 +1,216 @@
+{
+  "status": "validated",
+  "mode": "dry-run",
+  "date": "2026-12-13",
+  "generated_at": "2026-12-13T07:32:52Z",
+  "site_url": "https://iamgovinda.github.io",
+  "article_path": "",
+  "slug": "cost-aware-partitioning-for-cloud-object-storage-practical-walkthrough",
+  "title": "Cost-aware partitioning for cloud object storage: A Practical Walkthrough",
+  "description": "A hands-on walkthrough of cost-aware partitioning for cloud object storage, including a working example, common mistakes, and the decisions that matter when you take it to production.",
+  "category": "Data Engineering",
+  "tags": [
+    "Engineering",
+    "Best Practices"
+  ],
+  "article_url": "https://iamgovinda.github.io/signal-and-schema/blog/cost-aware-partitioning-for-cloud-object-storage-practical-walkthrough/",
+  "provider": "mock",
+  "model": "mock-v1",
+  "sources": [
+    {
+      "title": "Wikipedia — Data engineering (mock research context)",
+      "url": "https://en.wikipedia.org/wiki/Data_engineering"
+    },
+    {
+      "title": "Apache Airflow documentation (mock research context)",
+      "url": "https://airflow.apache.org/docs/apache-airflow/stable/best-practices.html"
+    }
+  ],
+  "dropped_sources": [],
+  "validation": {
+    "ok": true,
+    "path": "cost-aware-partitioning-for-cloud-object-storage-practical-walkthrough.md",
+    "slug": "cost-aware-partitioning-for-cloud-object-storage-practical-walkthrough",
+    "title": "Cost-aware partitioning for cloud object storage: A Practical Walkthrough",
+    "error_count": 0,
+    "warning_count": 0,
+    "errors": [],
+    "warnings": [],
+    "metrics": {
+      "word_count": 1163,
+      "h2_count": 11,
+      "h3_count": 0,
+      "code_blocks": 1,
+      "max_body_similarity": 0.001,
+      "avg_sentence_words": 17.3,
+      "flesch_reading_ease": 55.1,
+      "reading_time_minutes": 5,
+      "top_token": "before:0.012"
+    },
+    "checks": [
+      {
+        "name": "title",
+        "status": "pass",
+        "detail": "Cost-aware partitioning for cloud object storage: A Practical Walkthrough"
+      },
+      {
+        "name": "description",
+        "status": "pass",
+        "detail": "183 characters"
+      },
+      {
+        "name": "pubDate",
+        "status": "pass",
+        "detail": "2026-12-13"
+      },
+      {
+        "name": "category",
+        "status": "pass",
+        "detail": "Data Engineering"
+      },
+      {
+        "name": "tags",
+        "status": "pass",
+        "detail": "Engineering, Best Practices"
+      },
+      {
+        "name": "sources",
+        "status": "pass",
+        "detail": "2 sources"
+      },
+      {
+        "name": "reference-provenance",
+        "status": "pass",
+        "detail": "All references were fetched and verified by the pipeline."
+      },
+      {
+        "name": "slug",
+        "status": "pass",
+        "detail": "cost-aware-partitioning-for-cloud-object-storage-practical-walkthrough"
+      },
+      {
+        "name": "slug-unique",
+        "status": "pass",
+        "detail": "Slug is unique."
+      },
+      {
+        "name": "topic-unique",
+        "status": "pass",
+        "detail": "Closest existing title similarity: 0.32"
+      },
+      {
+        "name": "length",
+        "status": "pass",
+        "detail": "1163 words"
+      },
+      {
+        "name": "structure",
+        "status": "pass",
+        "detail": "11 H2 sections, 0 H3 sections"
+      },
+      {
+        "name": "introduction",
+        "status": "pass",
+        "detail": "86 words"
+      },
+      {
+        "name": "conclusion",
+        "status": "pass",
+        "detail": "Conclusion section present"
+      },
+      {
+        "name": "pitfalls",
+        "status": "pass",
+        "detail": "Common mistakes section present"
+      },
+      {
+        "name": "examples",
+        "status": "pass",
+        "detail": "Practical example present"
+      },
+      {
+        "name": "code-fences",
+        "status": "pass",
+        "detail": "1 balanced code block(s)"
+      },
+      {
+        "name": "code-examples",
+        "status": "pass",
+        "detail": "Code examples present"
+      },
+      {
+        "name": "placeholders",
+        "status": "pass",
+        "detail": "No placeholders"
+      },
+      {
+        "name": "forbidden-phrases",
+        "status": "pass",
+        "detail": "No banned filler phrases"
+      },
+      {
+        "name": "links",
+        "status": "pass",
+        "detail": "Internal and external links are well formed"
+      },
+      {
+        "name": "originality",
+        "status": "pass",
+        "detail": "Max body similarity 0.00"
+      },
+      {
+        "name": "repetition",
+        "status": "pass",
+        "detail": "No repeated paragraphs"
+      },
+      {
+        "name": "readability",
+        "status": "pass",
+        "detail": "Flesch reading ease 55.1"
+      },
+      {
+        "name": "sentence-length",
+        "status": "pass",
+        "detail": "Average sentence length 17.3 words"
+      },
+      {
+        "name": "keyword-stuffing",
+        "status": "pass",
+        "detail": "Top token share 1.2%"
+      },
+      {
+        "name": "numeric-claims",
+        "status": "pass",
+        "detail": "Few or no quantitative claims"
+      }
+    ]
+  },
+  "word_count": 1163,
+  "reading_time_minutes": 5,
+  "research": {
+    "topic": "Cost-aware partitioning for cloud object storage",
+    "category": "Data Engineering",
+    "sources": [
+      {
+        "title": "Wikipedia — Data engineering (mock research context)",
+        "url": "https://en.wikipedia.org/wiki/Data_engineering",
+        "domain": "en.wikipedia.org",
+        "excerpt": "Data engineering is the practice of designing and building systems for collecting, storing, and analysing data at scale. This is a mock research excerpt used for offline pipeline tests only.",
+        "kind": "mock"
+      },
+      {
+        "title": "Apache Airflow documentation (mock research context)",
+        "url": "https://airflow.apache.org/docs/apache-airflow/stable/best-practices.html",
+        "domain": "airflow.apache.org",
+        "excerpt": "Production data systems need repeatable, observable workflows. Mock excerpt for offline pipeline tests only.",
+        "kind": "mock"
+      }
+    ],
+    "warnings": [],
+    "allowed_urls": [
+      "https://airflow.apache.org/docs/apache-airflow/stable/best-practices.html",
+      "https://en.wikipedia.org/wiki/Data_engineering"
+    ]
+  },
+  "duration_seconds": 0.3
+}

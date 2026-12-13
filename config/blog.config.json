@@ -1,0 +1,421 @@
+{
+  "site": {
+    "url": "https://iamgovinda.github.io",
+    "base_path": "/signal-and-schema",
+    "title": "Signal & Schema",
+    "description": "Notes on data, systems, and the craft of building them."
+  },
+  "author": {
+    "name": "Gobinda Prasad Jamakatel",
+    "role": "Software & Data Engineer",
+    "location": "Nepal",
+    "email": "jamkatelgovinda1@gmail.com",
+    "github": "https://github.com/iamgovinda",
+    "linkedin": "https://www.linkedin.com/in/iamgovinda/"
+  },
+  "publishing": {
+    "mode": "automatic",
+    "timezone": "Asia/Kathmandu",
+    "schedule_cron_utc": "15 1 * * *",
+    "schedule_label": "07:00 Asia/Kathmandu (01:15 UTC)",
+    "content_dir": "src/content/blog",
+    "draft_dir": "drafts",
+    "history_file": "data/topic_history.json",
+    "report_file": "reports/generation.json",
+    "featured_latest": false,
+    "max_posts_per_day": 1
+  },
+  "ai": {
+    "provider": "gemini",
+    "model": "gemini-2.5-flash",
+    "temperature": 0.75,
+    "max_output_tokens": 16000,
+    "timeout_seconds": 180,
+    "max_retries": 4,
+    "retry_base_seconds": 5,
+    "openai": {
+      "base_url": "https://api.openai.com/v1",
+      "model": "gpt-4o-mini"
+    },
+    "generation_attempts": 2,
+    "allow_mock_publish": false
+  },
+  "research": {
+    "enabled": true,
+    "use_gemini_grounding": false,
+    "max_sources": 6,
+    "max_chars_per_source": 5500,
+    "request_timeout_seconds": 25,
+    "user_agent": "signal-and-schema-bot/1.0 (+https://github.com/iamgovinda/signal-and-schema)",
+    "wikipedia_enabled": true,
+    "trusted_domains": [
+      "spark.apache.org",
+      "docs.python.org",
+      "peps.python.org",
+      "www.postgresql.org",
+      "postgresql.org",
+      "learn.microsoft.com",
+      "docs.databricks.com",
+      "docs.delta.io",
+      "docs.snowflake.com",
+      "airflow.apache.org",
+      "docs.getdbt.com",
+      "docs.github.com",
+      "developer.mozilla.org",
+      "martinfowler.com",
+      "12factor.net",
+      "aws.amazon.com",
+      "cloud.google.com",
+      "ai.google.dev",
+      "platform.openai.com",
+      "huggingface.co",
+      "arxiv.org",
+      "en.wikipedia.org",
+      "use-the-index-luke.com",
+      "kimballgroup.com",
+      "www.kimballgroup.com",
+      "docs.pinecone.io",
+      "www.pinecone.io"
+    ]
+  },
+  "content": {
+    "min_words": 900,
+    "target_min_words": 1200,
+    "target_max_words": 1800,
+    "max_words": 2600,
+    "min_h2_sections": 4,
+    "min_tags": 2,
+    "max_tags": 6,
+    "max_title_chars": 110,
+    "max_description_chars": 220,
+    "min_description_chars": 60,
+    "categories": [
+      {
+        "slug": "data-engineering",
+        "name": "Data Engineering",
+        "requires_code": true,
+        "sources": [
+          "https://docs.getdbt.com/docs/introduction",
+          "https://airflow.apache.org/docs/apache-airflow/stable/best-practices.html"
+        ],
+        "ideas": [
+          "Designing idempotent batch ingestion with a landing zone",
+          "Data contracts between producers and consumers",
+          "Handling late-arriving data in batch pipelines",
+          "A pragmatic data quality gate before the warehouse",
+          "Cost-aware partitioning for cloud object storage",
+          "Schema evolution strategies for Parquet and Delta Lake"
+        ]
+      },
+      {
+        "slug": "python",
+        "name": "Python Programming",
+        "requires_code": true,
+        "sources": [
+          "https://docs.python.org/3/tutorial/",
+          "https://docs.python.org/3/library/typing.html"
+        ],
+        "ideas": [
+          "Type hints that pay for themselves in data code",
+          "Structuring a Python data project for testability",
+          "Context managers for database connections",
+          "Concurrent API ingestion with asyncio and semaphores",
+          "Packaging internal data libraries with pyproject.toml",
+          "Dataclasses versus Pydantic for pipeline configuration"
+        ]
+      },
+      {
+        "slug": "sql-databases",
+        "name": "SQL & Database Engineering",
+        "requires_code": true,
+        "sources": [
+          "https://www.postgresql.org/docs/current/",
+          "https://www.postgresql.org/docs/current/using-explain.html"
+        ],
+        "ideas": [
+          "Reading PostgreSQL EXPLAIN ANALYZE without guessing",
+          "Index design for analytical queries",
+          "Gaps and islands with window functions",
+          "MERGE and upsert patterns across warehouses",
+          "Why NULL breaks constraints and joins",
+          "Materialized views versus tables for reporting"
+        ]
+      },
+      {
+        "slug": "spark-pyspark",
+        "name": "Apache Spark & PySpark",
+        "requires_code": true,
+        "sources": [
+          "https://spark.apache.org/docs/latest/sql-performance-tuning.html",
+          "https://spark.apache.org/docs/latest/rdd-programming-guide.html"
+        ],
+        "ideas": [
+          "Shuffle tuning and skew handling in PySpark joins",
+          "Broadcast joins and when they backfire",
+          "Partitioning strategies for Delta tables",
+          "Unit testing PySpark transformations",
+          "Structured Streaming checkpoints explained",
+          "Adaptive Query Execution in practice"
+        ]
+      },
+      {
+        "slug": "azure-data-engineering",
+        "name": "Azure Data Engineering",
+        "requires_code": true,
+        "sources": [
+          "https://learn.microsoft.com/en-us/azure/data-factory/",
+          "https://learn.microsoft.com/en-us/azure/synapse-analytics/"
+        ],
+        "ideas": [
+          "Tuning Azure Data Factory copy activity performance",
+          "Parameterized pipelines versus dynamic content",
+          "Synapse dedicated SQL pools versus serverless",
+          "Managed identity across Data Factory and storage",
+          "Incremental loads with watermark columns in Data Factory"
+        ]
+      },
+      {
+        "slug": "databricks",
+        "name": "Azure Databricks",
+        "requires_code": true,
+        "sources": [
+          "https://docs.databricks.com/aws/en/",
+          "https://docs.delta.io/latest/index.html"
+        ],
+        "ideas": [
+          "Designing a Unity Catalog governance model",
+          "Delta Lake time travel and retention trade-offs",
+          "Cluster policies and cost control",
+          "Databricks Workflows versus notebooks in production",
+          "Liquid clustering versus traditional partitioning"
+        ]
+      },
+      {
+        "slug": "snowflake",
+        "name": "Snowflake",
+        "requires_code": true,
+        "sources": [
+          "https://docs.snowflake.com/en/user-guide/warehouses-overview",
+          "https://docs.snowflake.com/en/user-guide/tables-clustering-keys"
+        ],
+        "ideas": [
+          "Warehouse sizing and cost control in Snowflake",
+          "Clustering keys in practice",
+          "Streams and tasks for change data capture",
+          "Snowpipe ingestion patterns",
+          "Profiling slow queries with Query History"
+        ]
+      },
+      {
+        "slug": "data-warehousing",
+        "name": "Data Warehousing & Data Modeling",
+        "requires_code": true,
+        "sources": [
+          "https://en.wikipedia.org/wiki/Data_warehouse",
+          "https://docs.getdbt.com/docs/build/incremental-models"
+        ],
+        "ideas": [
+          "Slowly changing dimensions type 2 without pain",
+          "Star schemas versus wide tables",
+          "When a data vault actually helps",
+          "Handling late-arriving dimensions",
+          "Designing conformed dimensions across domains"
+        ]
+      },
+      {
+        "slug": "airflow",
+        "name": "Apache Airflow",
+        "requires_code": true,
+        "sources": [
+          "https://airflow.apache.org/docs/apache-airflow/stable/best-practices.html",
+          "https://airflow.apache.org/docs/apache-airflow/stable/core-concepts/dags.html"
+        ],
+        "ideas": [
+          "Idempotent DAG design for safe reruns",
+          "Backfills without duplicate rows",
+          "TaskFlow API patterns that scale",
+          "Dynamic task mapping for variable workloads",
+          "SLA alerts and on-call sanity",
+          "Testing DAGs in continuous integration"
+        ]
+      },
+      {
+        "slug": "dbt",
+        "name": "dbt",
+        "requires_code": true,
+        "sources": [
+          "https://docs.getdbt.com/docs/build/incremental-models",
+          "https://docs.getdbt.com/docs/build/data-tests"
+        ],
+        "ideas": [
+          "Incremental model strategies and pitfalls",
+          "A testing strategy beyond not_null",
+          "Model contracts and exposures",
+          "Snapshots for slowly changing dimensions",
+          "Project structure for hundreds of models",
+          "Orchestrating dbt with Airflow"
+        ]
+      },
+      {
+        "slug": "ai-llms",
+        "name": "AI & LLMs",
+        "requires_code": true,
+        "sources": [
+          "https://ai.google.dev/gemini-api/docs",
+          "https://platform.openai.com/docs/guides/structured-outputs"
+        ],
+        "ideas": [
+          "Making structured output reliable in production",
+          "Building a small prompt evaluation harness",
+          "Budgeting context windows for long documents",
+          "Function calling patterns that fail gracefully",
+          "Controlling token cost in user-facing features",
+          "Guardrails for LLM features with real users"
+        ]
+      },
+      {
+        "slug": "rag-vector-databases",
+        "name": "RAG & Vector Databases",
+        "requires_code": true,
+        "sources": [
+          "https://arxiv.org/abs/2005.11401",
+          "https://platform.openai.com/docs/guides/embeddings"
+        ],
+        "ideas": [
+          "Chunking strategies that survive real documentation",
+          "Hybrid search with BM25 and vector retrieval",
+          "Evaluating retrieval quality before tuning prompts",
+          "Metadata filtering in vector stores",
+          "When reranking is worth the latency",
+          "Vector index types explained with trade-offs"
+        ]
+      },
+      {
+        "slug": "software-engineering",
+        "name": "Software Engineering",
+        "requires_code": true,
+        "sources": [
+          "https://martinfowler.com/articles/",
+          "https://12factor.net/"
+        ],
+        "ideas": [
+          "Designing APIs you can actually change",
+          "A testing pyramid for data code",
+          "Refactoring legacy ETL safely",
+          "A code review checklist for data pull requests",
+          "Feature flags for data pipelines",
+          "Error handling and retry design"
+        ]
+      },
+      {
+        "slug": "system-design",
+        "name": "System Design",
+        "requires_code": false,
+        "sources": [
+          "https://martin.kleppmann.com/",
+          "https://aws.amazon.com/builders-library/"
+        ],
+        "ideas": [
+          "Designing an ingestion service for unpredictable sources",
+          "Consistency choices for reporting systems",
+          "Queues versus streams for pipeline handoffs",
+          "Caching layers and invalidation in analytics",
+          "Backpressure in data pipelines",
+          "Designing multi-tenant analytics"
+        ]
+      },
+      {
+        "slug": "cloud-computing",
+        "name": "Cloud Computing",
+        "requires_code": false,
+        "sources": [
+          "https://learn.microsoft.com/en-us/azure/architecture/guide/",
+          "https://cloud.google.com/architecture"
+        ],
+        "ideas": [
+          "Landing zone basics for a data platform",
+          "Least privilege for pipeline identities",
+          "Storage tiering and lifecycle policies",
+          "Private networking for managed data services",
+          "The limits of multi-cloud portability"
+        ]
+      },
+      {
+        "slug": "devops-cicd",
+        "name": "DevOps & CI/CD",
+        "requires_code": true,
+        "sources": [
+          "https://docs.github.com/en/actions",
+          "https://12factor.net/"
+        ],
+        "ideas": [
+          "GitHub Actions for data pipelines",
+          "Building small Docker images for Python jobs",
+          "Blue-green deploys for static sites",
+          "Secrets management in continuous integration",
+          "Observability for batch jobs",
+          "Caching dependencies without breaking reproducibility"
+        ]
+      },
+      {
+        "slug": "learning-journey",
+        "name": "Learning Journey",
+        "requires_code": false,
+        "sources": [
+          "https://en.wikipedia.org/wiki/Learning"
+        ],
+        "ideas": [
+          "What rebuilding a pipeline taught me about design",
+          "A study plan for distributed systems",
+          "Reading query plans as a weekly habit",
+          "Notes from a migration that went sideways",
+          "How I review my own data models"
+        ]
+      }
+    ]
+  },
+  "validation": {
+    "strict_references": true,
+    "min_references": 2,
+    "max_similarity": 0.32,
+    "max_title_similarity": 0.82,
+    "min_flesch_reading_ease": 25,
+    "max_avg_sentence_words": 32,
+    "max_top_token_share": 0.045,
+    "min_code_blocks": 1,
+    "forbidden_phrases": [
+      "as an ai language model",
+      "in today's fast-paced world",
+      "unlock the power",
+      "game-changer",
+      "delve into",
+      "in conclusion, it is important to note",
+      "revolutionize",
+      "cutting-edge solution",
+      "seamlessly integrate everything"
+    ],
+      "placeholder_patterns": [
+      "\\[insert[^\\]]*\\]",
+      "\\bTODO\\b",
+      "\\bTBD\\b",
+      "lorem ipsum",
+      "your-api-key",
+      "<your[-_ ]",
+      "example\\.com/your"
+    ]
+  },
+  "notifications": {
+    "email": {
+      "enabled": true,
+      "provider": "gmail_smtp",
+      "smtp_host": "smtp.gmail.com",
+      "smtp_port": 465,
+      "sender_env": "GMAIL_SENDER",
+      "password_env": "GMAIL_APP_PASSWORD",
+      "recipient_env": "GMAIL_RECIPIENT",
+      "subject_success": "[My AI Blog] New Article Published: {title}",
+      "subject_failure": "[My AI Blog] Daily Publishing Failed",
+      "send_failure_emails": true
+    }
+  }
+}

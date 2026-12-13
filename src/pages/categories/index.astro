@@ -1,0 +1,42 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import CategoryCard from '@/components/CategoryCard.astro';
+import { CATEGORIES } from '@/consts';
+import { getCategoryCounts, getPosts } from '@/utils/posts';
+
+const posts = await getPosts();
+const counts = await getCategoryCounts();
+const active = CATEGORIES.filter((c) => (counts.get(c.slug) ?? 0) > 0);
+const upcoming = CATEGORIES.filter((c) => (counts.get(c.slug) ?? 0) === 0);
+---
+
+<BaseLayout
+  title="Categories"
+  description="Browse Signal & Schema by topic: data engineering, Spark, SQL, cloud, AI, and more."
+>
+  <section class="border-b border-line">
+    <div class="container-page py-14 md:py-20">
+      <p class="eyebrow">Browse by topic</p>
+      <h1 class="mt-3 font-serif text-4xl font-medium tracking-tight text-ink sm:text-5xl">Categories</h1>
+      <p class="mt-4 max-w-2xl text-[0.98rem] leading-relaxed text-muted">
+        Seventeen beats, one notebook. Each category collects the essays I have written on that corner of the
+        data stack.
+      </p>
+      <div class="mt-8 flex flex-wrap gap-x-6 gap-y-2 text-sm text-muted">
+        <span><strong class="font-serif text-xl text-ink">{posts.length}</strong> articles</span>
+        <span><strong class="font-serif text-xl text-ink">{active.length}</strong> active categories</span>
+        <span><strong class="font-serif text-xl text-ink">{new Set(posts.flatMap((p) => p.data.tags)).size}</strong> tags</span>
+      </div>
+    </div>
+  </section>
+
+  <section class="container-page py-12">
+    <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+      {
+        CATEGORIES.map((category) => (
+          <CategoryCard category={category} count={counts.get(category.slug) ?? 0} />
+        ))
+      }
+    </div>
+  </section>
+</BaseLayout>

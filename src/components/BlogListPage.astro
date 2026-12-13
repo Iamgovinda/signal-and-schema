@@ -1,0 +1,87 @@
+---
+import PostCard from '@/components/PostCard.astro';
+import Icon from '@/components/Icon.astro';
+import CategoryCard from '@/components/CategoryCard.astro';
+import { getCategoriesWithPosts, getPosts, type Post } from '@/utils/posts';
+import { withBase } from '@/utils/url';
+
+interface Props {
+  posts: Post[];
+  currentPage: number;
+  totalPages: number;
+  total: number;
+  perPage: number;
+  showCategories?: boolean;
+}
+
+const { posts, currentPage, totalPages, total, perPage, showCategories = true } = Astro.props;
+const categories = showCategories ? getCategoriesWithPosts(await getPosts()) : [];
+const pageUrl = (n: number) => (n === 1 ? withBase('/blog/') : withBase(`/blog/page/${n}/`));
+---
+
+<section class="container-page py-12">
+  <div class="mx-auto max-w-4xl">
+    {
+      posts.length === 0 ? (
+        <div class="rounded-lg border border-dashed border-line-strong p-10 text-center">
+          <p class="font-serif text-xl text-ink">Nothing here yet.</p>
+          <p class="mt-2 text-sm text-muted">The first article is being written.</p>
+        </div>
+      ) : (
+        posts.map((post, index) => (
+          <PostCard post={post} index={(currentPage - 1) * perPage + index} />
+        ))
+      )
+    }
+  </div>
+
+  {
+    totalPages > 1 && (
+      <nav class="mx-auto mt-12 flex max-w-4xl flex-wrap items-center justify-between gap-4 border-t border-line pt-6" aria-label="Pagination">
+        <div class="w-24">
+          {currentPage > 1 ? (
+            <a href={pageUrl(currentPage - 1)} class="btn btn-ghost">
+              <Icon name="arrowLeft" size={15} /> Newer
+            </a>
+          ) : null}
+        </div>
+        <div class="flex items-center gap-1.5">
+          {Array.from({ length: totalPages }, (_, i) => i + 1).map((n) => (
+            <a
+              href={pageUrl(n)}
+              class:list={[
+                'grid h-8 min-w-8 place-items-center rounded-md px-2 text-xs font-medium',
+                n === currentPage ? 'bg-ink text-canvas' : 'text-muted hover:bg-surface-2 hover:text-ink',
+              ]}
+              aria-current={n === currentPage ? 'page' : undefined}
+            >
+              {n}
+            </a>
+          ))}
+        </div>
+        <div class="flex w-24 justify-end">
+          {currentPage < totalPages ? (
+            <a href={pageUrl(currentPage + 1)} class="btn btn-ghost">
+              Older <Icon name="arrowRight" size={15} />
+            </a>
+          ) : null}
+        </div>
+      </nav>
+    )
+  }
+</section>
+
+{
+  showCategories && categories.length > 0 && (
+    <section class="container-page pb-4">
+      <div class="mx-auto max-w-4xl border-t border-line pt-10">
+        <h2 class="text-xs font-semibold uppercase tracking-[0.14em] text-ink">Browse by category</h2>
+        <div class="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+          {categories.slice(0, 6).map((category) => (
+            <CategoryCard category={category} count={category.count} />
+          ))}
+        </div>
+      </div>
+    </section>
+  )
+}

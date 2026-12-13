@@ -1,0 +1,12 @@
+node_modules/
+dist/
+.astro/
+.env
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+reports/*.json
+!reports/.gitkeep
+*.log

@@ -71,4 +71,3 @@ Enable 2-Step Verification on the Gmail account, create an App Password in Googl
 - `config/blog.config.json`: site, author, provider, category, research, and publishing settings.
 - `data/topic_history.json`: persistent category rotation and duplicate-prevention history.
 - `.github/workflows/daily-blog.yml`: scheduled publication and GitHub Pages deployment.
-

@@ -1,0 +1,137 @@
+---
+import { NAV_LINKS, SITE } from '@/consts';
+import { withBase } from '@/utils/url';
+import Icon from './Icon.astro';
+
+const base = import.meta.env.BASE_URL.replace(/\/+$/, '');
+const path = Astro.url.pathname.replace(base, '').replace(/\/+$/, '') || '/';
+
+function isActive(href: string): boolean {
+  const target = href.replace(/\/+$/, '') || '/';
+  if (target === '/') return path === '/';
+  return path === target || path.startsWith(`${target}/`) || (target === '/blog' && path.startsWith('/blog'));
+}
+---
+
+<header class="fixed inset-x-0 top-0 z-50 border-b border-line bg-canvas/85 backdrop-blur-md supports-[backdrop-filter]:bg-canvas/70">
+  <div class="container-page flex h-16 items-center justify-between gap-4">
+    <a href={withBase('/')} class="group flex items-center gap-2.5" aria-label={`${SITE.title} — home`}>
+      <span
+        class="relative grid h-8 w-8 place-items-center rounded-md bg-accent text-accent-ink transition-transform group-hover:-rotate-3"
+        aria-hidden="true"
+      >
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+          <path d="M4 18V9M10 18V5M16 18v-6M22 18V8" stroke-linecap="round" />
+        </svg>
+      </span>
+      <span class="flex flex-col leading-none">
+        <span class="font-serif text-[1.15rem] font-semibold tracking-tight text-ink">Signal &amp; Schema</span>
+        <span class="mt-0.5 hidden text-[0.625rem] font-medium uppercase tracking-[0.16em] text-muted sm:block">
+          Data · Systems · Craft
+        </span>
+      </span>
+    </a>
+
+    <nav class="hidden items-center gap-1 md:flex" aria-label="Main">
+      {
+        NAV_LINKS.map((link) => (
+          <a
+            href={withBase(link.href)}
+            class:list={[
+              'rounded-md px-3 py-2 text-sm font-medium transition-colors',
+              isActive(link.href) ? 'text-ink' : 'text-muted hover:text-ink',
+            ]}
+            aria-current={isActive(link.href) ? 'page' : undefined}
+          >
+            {link.label}
+          </a>
+        ))
+      }
+    </nav>
+
+    <div class="flex items-center gap-1">
+      <a
+        href={withBase('/search/')}
+        class="grid h-9 w-9 place-items-center rounded-md text-muted transition-colors hover:bg-surface-2 hover:text-ink"
+        aria-label="Search articles"
+      >
+        <Icon name="search" size={18} />
+      </a>
+      <button
+        type="button"
+        data-theme-toggle
+        class="grid h-9 w-9 place-items-center rounded-md text-muted transition-colors hover:bg-surface-2 hover:text-ink"
+        aria-label="Toggle dark mode"
+        title="Toggle dark mode"
+      >
+        <span class="dark:hidden"><Icon name="moon" size={18} /></span>
+        <span class="hidden dark:block"><Icon name="sun" size={18} /></span>
+      </button>
+      <button
+        type="button"
+        id="menu-toggle"
+        class="grid h-9 w-9 place-items-center rounded-md text-muted transition-colors hover:bg-surface-2 hover:text-ink md:hidden"
+        aria-label="Open menu"
+        aria-expanded="false"
+        aria-controls="mobile-menu"
+      >
+        <span data-menu-open><Icon name="menu" size={19} /></span>
+        <span data-menu-close class="hidden"><Icon name="close" size={19} /></span>
+      </button>
+    </div>
+  </div>
+
+  <div id="mobile-menu" class="hidden border-t border-line bg-canvas md:hidden">
+    <nav class="container-page flex flex-col py-3" aria-label="Mobile">
+      {
+        NAV_LINKS.map((link) => (
+          <a
+            href={withBase(link.href)}
+            class="border-b border-line/70 py-3 text-[0.95rem] font-medium text-ink last:border-0"
+            aria-current={isActive(link.href) ? 'page' : undefined}
+          >
+            {link.label}
+          </a>
+        ))
+      }
+      <a href={withBase('/search/')} class="py-3 text-[0.95rem] font-medium text-ink">Search</a>
+    </nav>
+  </div>
+</header>
+
+<script>
+  const root = document.documentElement;
+
+  function setTheme(dark: boolean) {
+    root.classList.toggle('dark', dark);
+    try {
+      localStorage.setItem('theme', dark ? 'dark' : 'light');
+    } catch {
+      /* private mode */
+    }
+  }
+
+  document.querySelectorAll<HTMLButtonElement>('[data-theme-toggle]').forEach((button) => {
+    button.addEventListener('click', () => setTheme(!root.classList.contains('dark')));
+  });
+
+  const toggle = document.getElementById('menu-toggle');
+  const menu = document.getElementById('mobile-menu');
+  const openIcon = toggle?.querySelector('[data-menu-open]');
+  const closeIcon = toggle?.querySelector('[data-menu-close]');
+
+  function setMenu(open: boolean) {
+    if (!toggle || !menu) return;
+    menu.classList.toggle('hidden', !open);
+    toggle.setAttribute('aria-expanded', String(open));
+    toggle.setAttribute('aria-label', open ? 'Close menu' : 'Open menu');
+    openIcon?.classList.toggle('hidden', open);
+    closeIcon?.classList.toggle('hidden', !open);
+  }
+
+  toggle?.addEventListener('click', () => setMenu(menu?.classList.contains('hidden') ?? false));
+  menu?.querySelectorAll('a').forEach((link) => link.addEventListener('click', () => setMenu(false)));
+  document.addEventListener('keydown', (event) => {
+    if (event.key === 'Escape') setMenu(false);
+  });
+</script>
