@@ -236,16 +236,20 @@ class BaseProvider:
                     retry_after = response.headers.get("Retry-After")
                     delay = float(retry_after) if retry_after and retry_after.isdigit() else base_delay * (2**attempt)
                     delay += random.uniform(0, 1.5)
-                    logger.warning(
-                        "AI provider returned HTTP %d; retrying in %.1fs (attempt %d/%d)",
-                        response.status_code,
-                        delay,
-                        attempt + 1,
-                        max_retries + 1,
-                    )
                     if attempt < max_retries:
+                        logger.warning(
+                            "AI provider returned HTTP %d; retrying in %.1fs (attempt %d/%d)",
+                            response.status_code,
+                            delay,
+                            attempt + 1,
+                            max_retries + 1,
+                        )
                         time.sleep(delay)
                         continue
+                    logger.warning(
+                        "AI provider returned HTTP %d; no retries remain.",
+                        response.status_code,
+                    )
                     raise RateLimited(f"Provider rate limited or unavailable: HTTP {response.status_code}", delay)
                 detail = truncate(response.text, 600)
                 raise AIError(f"Provider returned HTTP {response.status_code}: {detail}")
@@ -380,7 +384,7 @@ class OpenAIProvider(BaseProvider):
             payload,
             headers,
             max_retries=int(self.ai.get("max_retries", 4)),
-            timeout=int(self.ai.get("timeout_seconds", 180)),
+            timeout=int(getattr(self, "timeout_seconds", self.ai.get("timeout_seconds", 180))),
         )
         try:
             text = data["choices"][0]["message"]["content"]
@@ -401,6 +405,7 @@ class OpenRouterProvider(OpenAIProvider):
             raise MissingCredentials("OPENROUTER_API_KEY is not set.")
         self.base_url = "https://openrouter.ai/api/v1"
         self.model = "openrouter/free"
+        self.timeout_seconds = 90
 
     def generate_json(self, system: str, prompt: str, schema: dict[str, Any]) -> dict[str, Any]:
         return super().generate_json(system, prompt, schema)
@@ -423,6 +428,7 @@ class CloudflareProvider(OpenAIProvider):
         self.model = str(config["ai"].get("cloudflare", {}).get(
             "model", "@cf/google/gemma-4-26b-a4b-it"
         ))
+        self.timeout_seconds = 60
 
 
 class MockProvider(BaseProvider):
@@ -622,6 +628,19 @@ def generate_article(
 
     if dropped:
         logger.warning("Dropped %d reference(s) that were not in the research set: %s", len(dropped), dropped)
+
+    # Keep citations trustworthy, while avoiding total source loss when a
+    # provider omits the sources field or invents URLs. Only use fetched sources.
+    min_references = int(config.get("validation", {}).get("min_references", 2))
+    if len(chosen) < min_references:
+        for source in research.sources:
+            if any(item["url"].lower() == source.url.lower() for item in chosen):
+                continue
+            chosen.append({"title": source.title, "url": source.url})
+            if len(chosen) >= min_references:
+                break
+        if len(chosen):
+            logger.info("Filled missing article references from the fetched research sources.")
 
     existing_slugs = {str(post.get("slug", "")) for post in existing_posts}
     slug = _resolve_slug(str(payload.get("slug", "")), str(payload["title"]), existing_slugs)
