@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "rotation_counter": 2,
+  "rotation_counter": 3,
   "entries": [
     {
       "date": "2026-12-13",
@@ -54,7 +54,32 @@
       "provider": "openrouter",
       "model": "openrouter/free",
       "created_at": "2026-12-13T10:04:46Z"
+    },
+    {
+      "date": "2026-12-13",
+      "title": "Why NULL Breaks Constraints and Joins in SQL Databases",
+      "slug": "why-null-breaks-constraints-joins-sql",
+      "topic_key": "why-null-breaks-constraints-and-joins",
+      "category": "sql-databases",
+      "tags": [
+        "SQL",
+        "Database Engineering",
+        "PostgreSQL",
+        "Data Modeling"
+      ],
+      "keywords": [
+        "null",
+        "breaks",
+        "constraints",
+        "joins",
+        "sql & database engineering"
+      ],
+      "word_count": 1508,
+      "status": "published",
+      "provider": "gemini",
+      "model": "gemini-3.5-flash-lite",
+      "created_at": "2026-12-13T11:58:46Z"
     }
   ],
-  "updated_at": "2026-12-13T10:04:46Z"
+  "updated_at": "2026-12-13T11:58:46Z"
 }
