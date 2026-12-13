@@ -31,7 +31,7 @@ from scripts.ai_generator import (
     AIError,
     ArticleDraft,
     generate_article,
-    get_provider,
+    get_provider_chain,
 )
 from scripts.config import (
     ROOT,
@@ -213,14 +213,16 @@ def run_pipeline(args: argparse.Namespace) -> int:
     logger.info("Selected topic: %s (%s)", topic.idea or "<model-proposed>", topic.category_name)
 
     try:
-        provider = get_provider(config, args.provider)
+        providers = get_provider_chain(config, args.provider)
     except AIError as error:
         logger.error("Provider configuration error: %s", error)
+        _write_github_outputs({"status": "failed", "stage": "generation", "error": str(error)[:500]})
         return 5
 
-    if provider.name == "mock" and mode != "dry-run" and not config["ai"].get("allow_mock_publish", False):
+    if len(providers) == 1 and providers[0].name == "mock" and mode != "dry-run" and not config["ai"].get("allow_mock_publish", False):
         logger.error("Refusing to publish mock content. Use --mode dry-run for mock testing.")
         return 5
+    provider_index = 0
 
     research: ResearchBundle | None = None
     research_enabled = config["research"].get("enabled", True) and not args.no_research
@@ -232,13 +234,13 @@ def run_pipeline(args: argparse.Namespace) -> int:
             _write_github_outputs({"status": "failed", "stage": "research", "error": str(error)[:500]})
             return 4
     else:
-        if provider.name != "mock":
+        if providers[0].name != "mock":
             logger.error("Research is required for real publishing. Remove --no-research or enable research.")
             _write_github_outputs({"status": "failed", "stage": "research", "error": "Research disabled"})
             return 4
         research = _stub_research(topic)
 
-    if provider.name == "mock" and not research.sources:
+    if providers[0].name == "mock" and not research.sources:
         research = _stub_research(topic)
 
     attempts = max(1, int(config["ai"].get("generation_attempts", 2)))
@@ -250,19 +252,35 @@ def run_pipeline(args: argparse.Namespace) -> int:
 
     for attempt in range(1, attempts + 1):
         logger.info("Generation attempt %d/%d", attempt, attempts)
-        try:
-            draft = generate_article(
-                topic,
-                config,
-                research,
-                existing_posts,
-                target_date,
-                provider,
-                feedback=feedback,
-            )
-        except AIError as error:
-            logger.error("Generation failed: %s", error)
-            _write_github_outputs({"status": "failed", "stage": "generation", "error": str(error)[:500]})
+        draft = None
+        while provider_index < len(providers):
+            provider = providers[provider_index]
+            try:
+                draft = generate_article(
+                    topic,
+                    config,
+                    research,
+                    existing_posts,
+                    target_date,
+                    provider,
+                    feedback=feedback,
+                )
+                break
+            except AIError as error:
+                logger.warning(
+                    "Generation failed with %s (%s): %s",
+                    provider.name,
+                    provider.model,
+                    error,
+                )
+                provider_index += 1
+                if provider_index < len(providers):
+                    logger.warning("Falling back to %s (%s).", providers[provider_index].name, providers[provider_index].model)
+
+        if draft is None:
+            message = "All configured AI providers failed to generate an article."
+            logger.error(message)
+            _write_github_outputs({"status": "failed", "stage": "generation", "error": message})
             return 5
 
         if is_duplicate_topic(draft.title, history, existing_posts):
