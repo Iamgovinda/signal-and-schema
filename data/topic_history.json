@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "rotation_counter": 5,
+  "rotation_counter": 6,
   "entries": [
     {
       "date": "2026-12-13",
@@ -131,7 +131,33 @@
       "provider": "openrouter",
       "model": "openrouter/free",
       "created_at": "2026-12-13T13:23:51Z"
+    },
+    {
+      "date": "2026-12-13",
+      "title": "Designing a Practical Unity Catalog Governance Model on Azure Databricks",
+      "slug": "design-unity-catalog-governance-model",
+      "topic_key": "designing-a-unity-catalog-governance-model",
+      "category": "databricks",
+      "tags": [
+        "Unity Catalog",
+        "Data Governance",
+        "Azure Databricks",
+        "Delta Lake"
+      ],
+      "keywords": [
+        "designing",
+        "unity",
+        "catalog",
+        "governance",
+        "model",
+        "azure databricks"
+      ],
+      "word_count": 1086,
+      "status": "published",
+      "provider": "groq",
+      "model": "openai/gpt-oss-120b",
+      "created_at": "2026-12-13T13:46:32Z"
     }
   ],
-  "updated_at": "2026-12-13T13:23:51Z"
+  "updated_at": "2026-12-13T13:46:32Z"
 }
