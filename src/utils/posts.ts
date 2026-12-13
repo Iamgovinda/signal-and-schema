@@ -10,7 +10,10 @@ let cache: Post[] | null = null;
 export async function getPosts(): Promise<Post[]> {
   if (cache) return cache;
   const posts = await getCollection('blog', ({ data }) => !data.draft);
-  cache = posts.sort((a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf());
+  const publishedAt = (post: Post) => post.data.publishedAt?.valueOf() ?? post.data.pubDate.valueOf();
+  cache = posts.sort(
+    (a, b) => publishedAt(b) - publishedAt(a) || b.id.localeCompare(a.id),
+  );
   return cache;
 }
 

@@ -19,7 +19,7 @@ export async function GET(context: APIContext) {
       return {
         title: post.data.title,
         description: post.data.description,
-        pubDate: post.data.pubDate,
+        pubDate: post.data.publishedAt ?? post.data.pubDate,
         link: absoluteUrl(postUrl(post)),
         categories: [category.name, ...categories],
         author: post.data.author,

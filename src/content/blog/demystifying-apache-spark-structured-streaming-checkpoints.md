@@ -3,6 +3,7 @@ title: Demystifying Apache Spark Structured Streaming Checkpoints
 description: Learn how Apache Spark Structured Streaming checkpoints manage state, metadata, and fault tolerance in production
   pipelines.
 pubDate: 2026-12-13
+publishedAt: 2026-12-13T12:36:51Z
 category: Apache Spark & PySpark
 tags:
 - Apache Spark

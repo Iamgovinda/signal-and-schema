@@ -3,6 +3,7 @@ title: 'Packaging Internal Data Libraries with pyproject.toml: A Practical Guide
 description: Learn how to structure, version, and publish reusable Python data libraries using pyproject.toml for internal
   package registries.
 pubDate: 2026-12-13
+publishedAt: 2026-12-13T10:04:46Z
 category: Python Programming
 tags:
 - Python Packaging

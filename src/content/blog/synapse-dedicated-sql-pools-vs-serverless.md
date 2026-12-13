@@ -3,6 +3,7 @@ title: Choosing Between Synapse Dedicated SQL Pools and Serverless
 description: Learn when to use dedicated SQL pools versus serverless SQL pools in Azure Synapse Analytics for your data warehouse
   workloads.
 pubDate: 2026-12-13
+publishedAt: 2026-12-13T13:23:51Z
 category: Azure Data Engineering
 tags:
 - Azure Synapse

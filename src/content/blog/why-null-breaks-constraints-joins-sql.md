@@ -3,6 +3,7 @@ title: Why NULL Breaks Constraints and Joins in SQL Databases
 description: Explore how NULL values alter SQL execution, break uniqueness and foreign key constraints, and silently change
   join logic.
 pubDate: 2026-12-13
+publishedAt: 2026-12-13T11:58:46Z
 category: SQL & Database Engineering
 tags:
 - SQL

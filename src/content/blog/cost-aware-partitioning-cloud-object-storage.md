@@ -3,6 +3,7 @@ title: Cost-Aware Partitioning Strategies for Cloud Object Storage
 description: Learn how cost-aware partitioning strategies for cloud object storage prevent runaway infrastructure bills and
   improve analytical query performance.
 pubDate: 2026-12-13
+publishedAt: 2026-12-13T08:52:38Z
 category: Data Engineering
 tags:
 - Data Engineering

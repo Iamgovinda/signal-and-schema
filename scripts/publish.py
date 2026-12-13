@@ -73,6 +73,7 @@ def _render_markdown(draft: ArticleDraft, config: dict[str, Any], target_date: d
         "title": draft.title,
         "description": draft.description,
         "pubDate": target_date,
+        "publishedAt": datetime.now(ZoneInfo("UTC")).replace(microsecond=0).isoformat(),
         "category": draft.category,
         "tags": draft.tags,
         "author": config["author"]["name"],
@@ -445,6 +446,7 @@ def approve_draft(args: argparse.Namespace) -> int:
     post = frontmatter.loads(text)
     if args.refresh_date:
         post.metadata["pubDate"] = target_date
+    post.metadata["publishedAt"] = datetime.now(ZoneInfo("UTC")).replace(microsecond=0).isoformat()
     text = frontmatter.dumps(post) + "\n"
 
     report = validate_article(
