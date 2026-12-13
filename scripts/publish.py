@@ -318,8 +318,8 @@ def run_pipeline(args: argparse.Namespace) -> int:
         for error in validation_report.errors:
             logger.warning("  - %s", error)
         feedback = validation_report.errors
-        if provider_index + 1 < len(providers):
-            provider_index += 1
+        provider_index += 1
+        if provider_index < len(providers):
             logger.warning(
                 "Trying the next provider (%s) with validation feedback.",
                 providers[provider_index].name,
