@@ -270,10 +270,18 @@ class GeminiProvider(BaseProvider):
 
     def __init__(self, config: dict[str, Any]):
         super().__init__(config)
-        self.api_key = os.environ.get("GEMINI_API_KEY") or os.environ.get("GOOGLE_API_KEY") or ""
-        if not self.api_key or self.api_key.strip().lower() in {"no", "none", "changeme", "your-key"}:
+        placeholders = {"no", "none", "changeme", "your-key"}
+        self.api_keys = list(
+            dict.fromkeys(
+                value.strip()
+                for name in ("GEMINI_API_KEY_1", "GEMINI_API_KEY_2", "GEMINI_API_KEY", "GOOGLE_API_KEY")
+                if (value := os.environ.get(name, "").strip()) and value.lower() not in placeholders
+            )
+        )
+        if not self.api_keys:
             raise MissingCredentials(
-                "GEMINI_API_KEY is not set. Add it as a GitHub Actions secret or in your local .env file."
+                "No Gemini API key is set. Add GEMINI_API_KEY_1 or GEMINI_API_KEY_2 as a GitHub Actions secret "
+                "or in your local .env file."
             )
 
     @staticmethod
@@ -331,30 +339,40 @@ class GeminiProvider(BaseProvider):
                 "schema": self._normalize_schema(schema),
             },
         }
-        headers = {"x-goog-api-key": self.api_key, "Content-Type": "application/json"}
-        data = self._post_with_retries(
-            self.endpoint,
-            payload,
-            headers,
-            max_retries=int(self.ai.get("max_retries", 1)),
-            timeout=int(self.ai.get("timeout_seconds", 180)),
-        )
+        last_error: AIError | None = None
+        for index, api_key in enumerate(self.api_keys):
+            try:
+                headers = {"x-goog-api-key": api_key, "Content-Type": "application/json"}
+                data = self._post_with_retries(
+                    self.endpoint,
+                    payload,
+                    headers,
+                    max_retries=int(self.ai.get("max_retries", 1)),
+                    timeout=int(self.ai.get("timeout_seconds", 180)),
+                )
 
-        status = data.get("status")
-        if status and status != "completed":
-            raise AIError(f"Gemini interaction did not complete (status={status}).")
-        text = self._output_text(data)
-        if not text:
-            raise AIError(f"Gemini returned an empty response: {truncate(json.dumps(data), 600)}")
+                status = data.get("status")
+                if status and status != "completed":
+                    raise AIError(f"Gemini interaction did not complete (status={status}).")
+                text = self._output_text(data)
+                if not text:
+                    raise AIError(f"Gemini returned an empty response: {truncate(json.dumps(data), 600)}")
 
-        usage = data.get("usage", {})
-        logger.info(
-            "Gemini usage: prompt=%s output=%s total=%s",
-            usage.get("total_input_tokens"),
-            usage.get("total_output_tokens"),
-            usage.get("total_tokens"),
-        )
-        return _parse_json_response(text)
+                usage = data.get("usage", {})
+                logger.info(
+                    "Gemini usage: prompt=%s output=%s total=%s",
+                    usage.get("total_input_tokens"),
+                    usage.get("total_output_tokens"),
+                    usage.get("total_tokens"),
+                )
+                return _parse_json_response(text)
+            except AIError as error:
+                last_error = error
+                if index + 1 < len(self.api_keys):
+                    logger.warning("Gemini key %d failed; trying configured key %d: %s", index + 1, index + 2, error)
+
+        assert last_error is not None
+        raise last_error
 
 
 class OpenAIProvider(BaseProvider):
