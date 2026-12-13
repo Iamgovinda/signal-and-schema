@@ -31,7 +31,7 @@
     "temperature": 0.75,
     "max_output_tokens": 8192,
     "timeout_seconds": 180,
-    "max_retries": 1,
+    "max_retries": 2,
     "retry_base_seconds": 5,
     "openai": {
       "base_url": "https://api.openai.com/v1",
