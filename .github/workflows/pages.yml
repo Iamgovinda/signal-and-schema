@@ -42,8 +42,8 @@ jobs:
       - name: Build Astro site
         run: npm run build
         env:
-          SITE_URL: https://iamgovinda.github.io
-          BASE_PATH: /signal-and-schema
+          SITE_URL: https://gobinda.info.np
+          BASE_PATH: ""
 
       - name: Upload Pages artifact
         uses: actions/upload-pages-artifact@v3
