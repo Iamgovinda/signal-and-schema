@@ -92,8 +92,8 @@ jobs:
         env:
           ARTICLE_TITLE: ${{ steps.generate.outputs.title }}
         run: |
-          git config user.name 'github-actions[bot]'
-          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git config user.name 'Gobinda Jamakatel'
+          git config user.email '85998973+Iamgovinda@users.noreply.github.com'
           git add src/content/blog drafts data/topic_history.json
           if ! git diff --cached --quiet; then
             git commit -m "Publish: ${ARTICLE_TITLE}"
