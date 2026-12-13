@@ -251,8 +251,10 @@ class BaseProvider:
 
 
 class GeminiProvider(BaseProvider):
+    """Gemini Interactions API provider for current Gemini models."""
+
     name = "gemini"
-    endpoint = "https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent"
+    endpoint = "https://generativelanguage.googleapis.com/v1beta/interactions"
 
     def __init__(self, config: dict[str, Any]):
         super().__init__(config)
@@ -262,45 +264,83 @@ class GeminiProvider(BaseProvider):
                 "GEMINI_API_KEY is not set. Add it as a GitHub Actions secret or in your local .env file."
             )
 
+    @staticmethod
+    def _normalize_schema(value: Any) -> Any:
+        """Convert the legacy GenerateContent schema types to JSON Schema types."""
+        if isinstance(value, dict):
+            return {
+                key: (
+                    child.lower()
+                    if key == "type" and isinstance(child, str)
+                    else GeminiProvider._normalize_schema(child)
+                )
+                for key, child in value.items()
+            }
+        if isinstance(value, list):
+            return [GeminiProvider._normalize_schema(item) for item in value]
+        return value
+
+    @staticmethod
+    def _output_text(data: dict[str, Any]) -> str:
+        direct = data.get("output_text")
+        if isinstance(direct, str) and direct.strip():
+            return direct.strip()
+
+        parts: list[str] = []
+        for step in data.get("steps", []):
+            if not isinstance(step, dict) or step.get("type") != "model_output":
+                continue
+            content = step.get("content", [])
+            if isinstance(content, str):
+                parts.append(content)
+            elif isinstance(content, list):
+                parts.extend(
+                    item["text"]
+                    for item in content
+                    if isinstance(item, dict)
+                    and item.get("type") == "text"
+                    and isinstance(item.get("text"), str)
+                )
+        return "".join(parts).strip()
+
     def generate_json(self, system: str, prompt: str, schema: dict[str, Any]) -> dict[str, Any]:
-        url = self.endpoint.format(model=self.model)
         payload = {
-            "systemInstruction": {"parts": [{"text": system}]},
-            "contents": [{"role": "user", "parts": [{"text": prompt}]}],
-            "generationConfig": {
+            "model": self.model,
+            "input": prompt,
+            "system_instruction": system,
+            "store": False,
+            "generation_config": {
                 "temperature": float(self.ai.get("temperature", 0.75)),
-                "maxOutputTokens": int(self.ai.get("max_output_tokens", 16000)),
-                "responseMimeType": "application/json",
-                "responseSchema": schema,
+                "max_output_tokens": int(self.ai.get("max_output_tokens", 8192)),
+            },
+            "response_format": {
+                "type": "text",
+                "mime_type": "application/json",
+                "schema": self._normalize_schema(schema),
             },
         }
         headers = {"x-goog-api-key": self.api_key, "Content-Type": "application/json"}
         data = self._post_with_retries(
-            url,
+            self.endpoint,
             payload,
             headers,
-            max_retries=int(self.ai.get("max_retries", 4)),
+            max_retries=int(self.ai.get("max_retries", 1)),
             timeout=int(self.ai.get("timeout_seconds", 180)),
         )
 
-        candidates = data.get("candidates") or []
-        if not candidates:
-            raise AIError(f"Gemini returned no candidates: {truncate(json.dumps(data), 600)}")
-        candidate = candidates[0]
-        finish_reason = candidate.get("finishReason")
-        parts = candidate.get("content", {}).get("parts", [])
-        text = "".join(part.get("text", "") for part in parts if isinstance(part, dict)).strip()
+        status = data.get("status")
+        if status and status != "completed":
+            raise AIError(f"Gemini interaction did not complete (status={status}).")
+        text = self._output_text(data)
         if not text:
-            raise AIError(f"Gemini returned an empty response (finishReason={finish_reason})")
-        if finish_reason == "MAX_TOKENS":
-            raise AIError("Gemini stopped at the token limit; the article is incomplete.")
+            raise AIError(f"Gemini returned an empty response: {truncate(json.dumps(data), 600)}")
 
-        usage = data.get("usageMetadata", {})
+        usage = data.get("usage", {})
         logger.info(
             "Gemini usage: prompt=%s output=%s total=%s",
-            usage.get("promptTokenCount"),
-            usage.get("candidatesTokenCount"),
-            usage.get("totalTokenCount"),
+            usage.get("total_input_tokens"),
+            usage.get("total_output_tokens"),
+            usage.get("total_tokens"),
         )
         return _parse_json_response(text)
 
@@ -547,63 +587,13 @@ def generate_article(
 
 
 def gemini_grounding_brief(topic: Any, config: dict[str, Any]) -> tuple[str, list[Any]]:
-    """Optional Google Search grounding pass.
+    """Report that built-in Gemini search grounding is not enabled for this model.
 
-    Grounding returns URLs, not page text. We fetch those pages ourselves so that
-    every citable URL still has verifiable content behind it.
+    Normal research is performed by fetching the configured documentation sources
+    directly, so article generation does not depend on an additional paid tool.
     """
-    api_key = os.environ.get("GEMINI_API_KEY") or os.environ.get("GOOGLE_API_KEY") or ""
-    if not api_key:
-        raise MissingCredentials("GEMINI_API_KEY is required for grounding.")
-
-    from scripts.research_agent import ResearchSource, _extract_html, _fetch
-    from urllib.parse import urlparse
-
-    prompt = (
-        f"Research the topic '{topic.idea}' for a practical technical article in the category "
-        f"'{topic.category_name}'. Summarise the key concepts, the current recommended approach, and "
-        "common pitfalls. Prefer official documentation. Be concise and factual."
+    model = str(config.get("ai", {}).get("model", ""))
+    raise AIError(
+        f"Gemini Search grounding is unavailable for the configured model {model}. "
+        "Use the direct source research already enabled in config/blog.config.json."
     )
-    payload = {
-        "contents": [{"role": "user", "parts": [{"text": prompt}]}],
-        "tools": [{"google_search": {}}],
-        "generationConfig": {"temperature": 0.2, "maxOutputTokens": 2048},
-    }
-    provider = GeminiProvider(config)
-    url = provider.endpoint.format(model=provider.model)
-    data = provider._post_with_retries(
-        url,
-        payload,
-        {"x-goog-api-key": provider.api_key, "Content-Type": "application/json"},
-        max_retries=2,
-        timeout=120,
-    )
-    candidate = (data.get("candidates") or [{}])[0]
-    parts = candidate.get("content", {}).get("parts", [])
-    text = "\n".join(part.get("text", "") for part in parts if isinstance(part, dict)).strip()
-
-    sources: list[Any] = []
-    chunks = candidate.get("groundingMetadata", {}).get("groundingChunks", []) or []
-    for chunk in chunks[:3]:
-        uri = chunk.get("web", {}).get("uri")
-        if not uri:
-            continue
-        response = _fetch(uri, config, attempts=1)
-        if response is None:
-            continue
-        title, excerpt = _extract_html(
-            response,
-            int(config["research"].get("max_chars_per_source", 5500)),
-            getattr(topic, "keywords", []),
-        )
-        if len(excerpt) < 150:
-            continue
-        sources.append(
-            ResearchSource(
-                title=title or urlparse(uri).netloc,
-                url=uri,
-                excerpt=excerpt,
-                kind="grounding",
-            )
-        )
-    return text, sources
