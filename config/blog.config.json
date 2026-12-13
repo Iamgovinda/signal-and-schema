@@ -37,7 +37,7 @@
       "base_url": "https://api.openai.com/v1",
       "model": "gpt-4o-mini"
     },
-    "generation_attempts": 2,
+    "generation_attempts": 3,
     "allow_mock_publish": false
   },
   "research": {
