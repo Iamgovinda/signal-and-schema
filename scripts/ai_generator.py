@@ -389,6 +389,42 @@ class OpenAIProvider(BaseProvider):
         return _parse_json_response(text)
 
 
+class OpenRouterProvider(OpenAIProvider):
+    """OpenRouter's free-model router; never select a paid model."""
+
+    name = "openrouter"
+
+    def __init__(self, config: dict[str, Any]):
+        super().__init__(config)
+        self.api_key = os.environ.get("OPENROUTER_API_KEY", "")
+        if not self.api_key:
+            raise MissingCredentials("OPENROUTER_API_KEY is not set.")
+        self.base_url = "https://openrouter.ai/api/v1"
+        self.model = "openrouter/free"
+
+    def generate_json(self, system: str, prompt: str, schema: dict[str, Any]) -> dict[str, Any]:
+        return super().generate_json(system, prompt, schema)
+
+
+class CloudflareProvider(OpenAIProvider):
+    """Cloudflare Workers AI through its OpenAI-compatible endpoint."""
+
+    name = "cloudflare"
+
+    def __init__(self, config: dict[str, Any]):
+        super().__init__(config)
+        self.api_key = os.environ.get("CLOUDFLARE_API_TOKEN", "")
+        account_id = os.environ.get("CLOUDFLARE_ACCOUNT_ID", "")
+        if not self.api_key:
+            raise MissingCredentials("CLOUDFLARE_API_TOKEN is not set.")
+        if not account_id:
+            raise MissingCredentials("CLOUDFLARE_ACCOUNT_ID is not set.")
+        self.base_url = f"https://api.cloudflare.com/client/v4/accounts/{account_id}/ai/v1"
+        self.model = str(config["ai"].get("cloudflare", {}).get(
+            "model", "@cf/google/gemma-4-26b-a4b-it"
+        ))
+
+
 class MockProvider(BaseProvider):
     """Deterministic fixture used by tests and CI smoke runs. Never publishes by default."""
 
@@ -501,9 +537,36 @@ def get_provider(config: dict[str, Any], override: str | None = None) -> BasePro
         return GeminiProvider(config)
     if provider in {"openai", "openai-compatible", "compatible"}:
         return OpenAIProvider(config)
+    if provider == "cloudflare":
+        return CloudflareProvider(config)
+    if provider == "openrouter":
+        return OpenRouterProvider(config)
     if provider == "mock":
         return MockProvider(config)
-    raise AIError(f"Unsupported AI provider: {provider}. Use gemini, openai, or mock.")
+    raise AIError(
+        f"Unsupported AI provider: {provider}. Use gemini, cloudflare, openrouter, openai, or mock."
+    )
+
+
+def get_provider_chain(config: dict[str, Any], override: str | None = None) -> list[BaseProvider]:
+    """Build the configured provider order, skipping optional providers without credentials."""
+    primary = (override or config["ai"].get("provider", "gemini")).strip().lower()
+    names = [primary]
+    if override is None:
+        names.extend(config["ai"].get("fallback_providers", ["cloudflare", "openrouter"]))
+
+    providers: list[BaseProvider] = []
+    for name in dict.fromkeys(str(item).strip().lower() for item in names):
+        try:
+            providers.append(get_provider(config, name))
+        except MissingCredentials as error:
+            logger.info("Skipping %s provider: %s", name, error)
+    if not providers:
+        raise MissingCredentials(
+            "No configured AI provider has credentials. Check GEMINI_API_KEY, "
+            "CLOUDFLARE_API_TOKEN plus CLOUDFLARE_ACCOUNT_ID, or OPENROUTER_API_KEY."
+        )
+    return providers
 
 
 def _resolve_slug(slug: str, title: str, existing_slugs: set[str]) -> str:
