@@ -1,8 +1,8 @@
 export const SITE = {
-  title: 'Signal & Schema',
-  tagline: 'Notes on data, systems, and the craft of building them.',
+  title: 'Gobinda Jamakatel',
+  tagline: 'Data engineering, software, and the systems around them.',
   description:
-    'A personal technical blog by Gobinda Prasad Jamakatel on data engineering, cloud platforms, AI systems, and the engineering habits behind reliable software.',
+    'Portfolio and engineering notes by Gobinda Prasad Jamakatel, a data and software engineer in Nepal.',
   author: {
     name: 'Gobinda Prasad Jamakatel',
     role: 'Software & Data Engineer',
@@ -19,9 +19,10 @@ export const SITE = {
 } as const;
 
 export const NAV_LINKS = [
-  { href: '/blog/', label: 'Articles' },
-  { href: '/categories/', label: 'Categories' },
-  { href: '/archive/', label: 'Archive' },
+  { href: '/', label: 'Home' },
+  { href: '/#experience', label: 'Experience' },
+  { href: '/#projects', label: 'Projects' },
+  { href: '/blog/', label: 'Writing' },
   { href: '/about/', label: 'About' },
 ] as const;
 

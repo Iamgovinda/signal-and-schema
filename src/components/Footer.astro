@@ -13,15 +13,12 @@ const featuredCategories = CATEGORIES.slice(0, 6);
       <div class="md:col-span-5">
         <a href={withBase('/')} class="inline-flex items-center gap-2.5">
           <span class="grid h-7 w-7 place-items-center rounded-md bg-accent text-accent-ink" aria-hidden="true">
-            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4">
-              <path d="M4 18V9M10 18V5M16 18v-6M22 18V8" stroke-linecap="round" />
-            </svg>
+            <span class="font-mono text-[0.55rem] font-bold">GJ</span>
           </span>
-          <span class="font-serif text-lg font-semibold tracking-tight">Signal &amp; Schema</span>
+          <span class="font-serif text-lg font-semibold tracking-tight">{SITE.author.name}</span>
         </a>
         <p class="mt-4 max-w-sm text-sm leading-relaxed text-muted">
-          A working notebook on data engineering, cloud platforms, and the craft of building systems that stay
-          understandable.
+          Building data platforms and software, then sharing practical notes on the engineering behind them.
         </p>
         <p class="mt-4 text-sm text-muted">
           Written by <a href={withBase('/about/')} class="link-underline text-ink">{SITE.author.name}</a
@@ -66,7 +63,8 @@ const featuredCategories = CATEGORIES.slice(0, 6);
       <div class="md:col-span-2 md:col-start-7">
         <h2 class="text-xs font-semibold uppercase tracking-[0.14em] text-ink">Explore</h2>
         <ul class="mt-4 space-y-2.5 text-sm text-muted">
-          <li><a href={withBase('/blog/')} class="hover:text-accent">All articles</a></li>
+          <li><a href={withBase('/')} class="hover:text-accent">Portfolio</a></li>
+          <li><a href={withBase('/blog/')} class="hover:text-accent">Writing</a></li>
           <li><a href={withBase('/archive/')} class="hover:text-accent">Archive</a></li>
           <li><a href={withBase('/categories/')} class="hover:text-accent">Categories</a></li>
           <li><a href={withBase('/tags/')} class="hover:text-accent">Tags</a></li>

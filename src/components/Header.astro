@@ -7,6 +7,7 @@ const base = import.meta.env.BASE_URL.replace(/\/+$/, '');
 const path = Astro.url.pathname.replace(base, '').replace(/\/+$/, '') || '/';
 
 function isActive(href: string): boolean {
+  if (href.includes('#')) return false;
   const target = href.replace(/\/+$/, '') || '/';
   if (target === '/') return path === '/';
   return path === target || path.startsWith(`${target}/`) || (target === '/blog' && path.startsWith('/blog'));
@@ -15,19 +16,17 @@ function isActive(href: string): boolean {
 
 <header class="fixed inset-x-0 top-0 z-50 border-b border-line bg-canvas/85 backdrop-blur-md supports-[backdrop-filter]:bg-canvas/70">
   <div class="container-page flex h-16 items-center justify-between gap-4">
-    <a href={withBase('/')} class="group flex items-center gap-2.5" aria-label={`${SITE.title} — home`}>
+    <a href={withBase('/')} class="group flex items-center gap-2.5" aria-label={`${SITE.title} - home`}>
       <span
-        class="relative grid h-8 w-8 place-items-center rounded-md bg-accent text-accent-ink transition-transform group-hover:-rotate-3"
+        class="relative grid h-8 w-8 place-items-center rounded-md bg-accent font-mono text-[0.62rem] font-bold tracking-tight text-accent-ink transition-transform group-hover:-rotate-3"
         aria-hidden="true"
       >
-        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
-          <path d="M4 18V9M10 18V5M16 18v-6M22 18V8" stroke-linecap="round" />
-        </svg>
+        GJ
       </span>
       <span class="flex flex-col leading-none">
-        <span class="font-serif text-[1.15rem] font-semibold tracking-tight text-ink">Signal &amp; Schema</span>
+        <span class="font-serif text-[1.08rem] font-semibold tracking-tight text-ink">Gobinda Jamakatel</span>
         <span class="mt-0.5 hidden text-[0.625rem] font-medium uppercase tracking-[0.16em] text-muted sm:block">
-          Data · Systems · Craft
+          Data · Platforms · Software
         </span>
       </span>
     </a>

@@ -1,6 +1,6 @@
-# Signal & Schema
+# Gobinda Jamakatel | Portfolio & Signal & Schema
 
-A personal technical blog by Gobinda Prasad Jamakatel, built with Astro and hosted on GitHub Pages. A Python pipeline researches a topic, generates and validates one article, records topic history, commits it, deploys the site, and can send Gmail notifications.
+Gobinda Prasad Jamakatel's portfolio and personal engineering blog, built with Astro and hosted on GitHub Pages. The portfolio is the site homepage; writing and the full article archive live under `/blog/`. A Python pipeline researches a topic, generates and validates articles, records topic history, commits them, deploys the site, and can send Gmail notifications.
 
 ## Local development
 
