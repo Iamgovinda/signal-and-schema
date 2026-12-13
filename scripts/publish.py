@@ -186,7 +186,7 @@ def run_pipeline(args: argparse.Namespace) -> int:
     target_date = date.fromisoformat(args.date) if args.date else _nepal_date(config)
     started = time.monotonic()
 
-    if mode != "dry-run":
+    if mode != "dry-run" and not args.allow_same_day:
         existing_for_date = find_post_for_date(config, target_date)
         if existing_for_date:
             logger.info(
@@ -482,6 +482,7 @@ def main() -> int:
     parser.add_argument("--mode", choices=["automatic", "approval", "dry-run"], default=None)
     parser.add_argument("--provider", choices=["gemini", "openai", "mock"], default=None)
     parser.add_argument("--date", default=None, help="Override the publication date (YYYY-MM-DD)")
+    parser.add_argument("--allow-same-day", action="store_true", help="Allow an additional manual article on a date that already has a post")
     parser.add_argument("--category", default=None, help="Force a category slug")
     parser.add_argument("--no-research", action="store_true")
     parser.add_argument("--approve", default=None, help="Publish a previously generated draft by slug")
