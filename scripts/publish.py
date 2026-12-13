@@ -251,6 +251,8 @@ def run_pipeline(args: argparse.Namespace) -> int:
     validation_report = None
 
     for attempt in range(1, attempts + 1):
+        if provider_index >= len(providers):
+            break
         logger.info("Generation attempt %d/%d", attempt, attempts)
         draft = None
         while provider_index < len(providers):
@@ -278,6 +280,8 @@ def run_pipeline(args: argparse.Namespace) -> int:
                     logger.warning("Falling back to %s (%s).", providers[provider_index].name, providers[provider_index].model)
 
         if draft is None:
+            if validation_report is not None:
+                break
             message = "All configured AI providers failed to generate an article."
             logger.error(message)
             _write_github_outputs({"status": "failed", "stage": "generation", "error": message})
@@ -287,7 +291,8 @@ def run_pipeline(args: argparse.Namespace) -> int:
             feedback = [
                 f"The title '{draft.title}' duplicates an existing topic. Choose a clearly different topic and title."
             ]
-            logger.warning("Duplicate topic detected; retrying with feedback.")
+            logger.warning("Duplicate topic detected; trying the next configured provider.")
+            provider_index += 1
             continue
 
         markdown = _render_markdown(draft, config, target_date)
@@ -313,6 +318,12 @@ def run_pipeline(args: argparse.Namespace) -> int:
         for error in validation_report.errors:
             logger.warning("  - %s", error)
         feedback = validation_report.errors
+        if provider_index + 1 < len(providers):
+            provider_index += 1
+            logger.warning(
+                "Trying the next provider (%s) with validation feedback.",
+                providers[provider_index].name,
+            )
 
     if draft is None or validation_report is None or not validation_report.ok:
         logger.error("Article did not pass validation; nothing was saved.")
