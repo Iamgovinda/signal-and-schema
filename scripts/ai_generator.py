@@ -158,6 +158,12 @@ CATEGORY: {topic.category_name}
 TOPIC / ANGLE: {getattr(topic, "idea", "") or "(choose a fresh topic within the category)"}
 {invented_note}
 TARGET LENGTH: {target} words of body prose (excluding code blocks is not allowed as an excuse to write less).
+
+LENGTH CONTROL:
+- Treat {content.get('target_min_words', 1200)} words as a hard minimum for body_markdown, not an estimate.
+- Plan 6-8 substantive sections and develop each with concrete explanations, trade-offs, and examples.
+- Before returning JSON, check the body length. If it is short, expand it with useful technical detail until it clears the minimum.
+- Do not satisfy the length target with repetition, code blocks, or headings.
 AUDIENCE: working data engineers, analytics engineers, and software engineers who want practical depth.
 ALLOWED CATEGORIES: {categories}
 
