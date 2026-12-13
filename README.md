@@ -41,6 +41,8 @@ The workflow at `.github/workflows/daily-blog.yml` runs at 07:00 Nepal Time (`01
 4. Optionally set `SITE_URL` and `BASE_PATH` as Actions variables if deploying somewhere other than the configured project page.
 5. Enable Actions and run **Daily AI blog → Run workflow** once with automatic mode to verify the setup.
 
+Manual **Daily AI blog → Run workflow** dispatches allow an additional post on the same Nepal date by default. The scheduled daily run stays limited to one post. Topic history, existing titles, and similarity validation prevent publishing a previously used topic. Turn off **Allow a manual run to publish another article today** to keep the one-post-per-day guard for a particular manual run.
+
 The workflow requires repository Actions permissions to write contents and Pages deployment permissions. It does not require a personal access token: `GITHUB_TOKEN` is used with the workflow's scoped permissions. The schedule runs from the repository's default branch. For human review, manually run the workflow in `approval` mode; it stores and emails a draft without deploying. To publish that draft, run it again in `approve` mode and enter the draft slug.
 
 ## Gmail App Password
