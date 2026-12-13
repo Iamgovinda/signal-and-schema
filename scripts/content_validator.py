@@ -24,7 +24,7 @@ import frontmatter
 if __package__ in {None, ""}:  # allow `python scripts/content_validator.py`
     sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
-from scripts.config import category_by_name, content_dir, load_config
+from scripts.config import apply_length_profile, category_by_name, content_dir, load_config
 from scripts.utils import (
     extract_sentences,
     flesch_reading_ease,
@@ -537,13 +537,14 @@ def _cli() -> int:
     parser.add_argument("paths", nargs="*", help="Markdown files to validate")
     parser.add_argument("--all", action="store_true", help="Validate every published article")
     parser.add_argument("--config", default=None)
+    parser.add_argument("--length", choices=["standard", "short"], default="standard", help="Article length profile")
     parser.add_argument("--research-context", default=None, help="research.json produced by the pipeline")
     parser.add_argument("--expected-category", default=None)
     parser.add_argument("--json", action="store_true", help="Print the report as JSON")
     parser.add_argument("--report-out", default=None, help="Write the JSON report to this path")
     args = parser.parse_args()
 
-    config = load_config(args.config)
+    config = apply_length_profile(load_config(args.config), args.length)
     from scripts.topic_manager import load_existing_posts
 
     existing = load_existing_posts(config)

@@ -122,6 +122,24 @@ def category_by_name(config: dict[str, Any], name: str) -> dict[str, Any] | None
     return None
 
 
+def apply_length_profile(config: dict[str, Any], profile: str | None) -> dict[str, Any]:
+    """Apply a per-run article length profile to a loaded configuration."""
+    normalized = (profile or "standard").strip().lower()
+    if normalized not in {"standard", "short"}:
+        raise ConfigError(f"Unknown article length profile: {profile}")
+    if normalized == "short":
+        config["content"].update(
+            {
+                "min_words": 450,
+                "target_min_words": 550,
+                "target_max_words": 800,
+                "max_words": 1000,
+                "min_h2_sections": 3,
+            }
+        )
+    return config
+
+
 def content_dir(config: dict[str, Any]) -> Path:
     return ROOT / config["publishing"]["content_dir"]
 

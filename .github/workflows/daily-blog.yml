@@ -20,6 +20,15 @@ on:
         type: boolean
         required: true
         default: true
+      topic_request:
+        description: Optional article topic or brief (leave blank for an automatically selected topic)
+        type: string
+        required: false
+      article_length:
+        description: Article length
+        type: choice
+        options: [standard, short]
+        default: standard
 
 concurrency:
   group: daily-blog-${{ github.ref }}
@@ -67,14 +76,21 @@ jobs:
           PUBLISH_MODE: ${{ inputs.mode || 'automatic' }}
           DRAFT_SLUG: ${{ inputs.draft_slug || '' }}
           ALLOW_SAME_DAY: ${{ github.event_name == 'workflow_dispatch' && inputs.allow_same_day }}
+          TOPIC_REQUEST: ${{ inputs.topic_request || '' }}
+          ARTICLE_LENGTH: ${{ inputs.article_length || 'standard' }}
         run: |
           if [ "$PUBLISH_MODE" = "approve" ]; then
             test -n "$DRAFT_SLUG"
-            python -m scripts.publish --approve "$DRAFT_SLUG" --verbose
-          elif [ "$ALLOW_SAME_DAY" = "true" ]; then
-            python -m scripts.publish --mode "$PUBLISH_MODE" --allow-same-day --verbose
+            python -m scripts.publish --approve "$DRAFT_SLUG" --length "$ARTICLE_LENGTH" --verbose
           else
-            python -m scripts.publish --mode "$PUBLISH_MODE" --verbose
+            args=(--mode "$PUBLISH_MODE" --length "$ARTICLE_LENGTH" --verbose)
+            if [ -n "$TOPIC_REQUEST" ]; then
+              args+=(--topic-request "$TOPIC_REQUEST")
+            fi
+            if [ "$ALLOW_SAME_DAY" = "true" ]; then
+              args+=(--allow-same-day)
+            fi
+            python -m scripts.publish "${args[@]}"
           fi
           if [ -f "$GITHUB_OUTPUT" ]; then
             grep -E '^(status|title|article_path)=' "$GITHUB_OUTPUT" || true
@@ -84,7 +100,8 @@ jobs:
         if: steps.generate.outputs.status == 'published' || steps.generate.outputs.status == 'draft'
         env:
           ARTICLE_PATH: ${{ steps.generate.outputs.article_path }}
-        run: python scripts/content_validator.py "$ARTICLE_PATH"
+          ARTICLE_LENGTH: ${{ inputs.article_length || 'standard' }}
+        run: python scripts/content_validator.py --length "$ARTICLE_LENGTH" "$ARTICLE_PATH"
 
       - name: Commit article and topic history
         id: commit

@@ -35,6 +35,7 @@ from scripts.ai_generator import (
 )
 from scripts.config import (
     ROOT,
+    apply_length_profile,
     category_by_slug,
     content_dir,
     draft_dir,
@@ -178,7 +179,7 @@ def _stub_research(topic: Any) -> ResearchBundle:
 
 
 def run_pipeline(args: argparse.Namespace) -> int:
-    config = load_config(args.config)
+    config = apply_length_profile(load_config(args.config), args.length)
     mode = (args.mode or config["publishing"]["mode"]).lower()
     if mode not in {"automatic", "approval", "dry-run"}:
         raise PublishError(f"Unknown mode: {mode}")
@@ -209,7 +210,7 @@ def run_pipeline(args: argparse.Namespace) -> int:
     history = load_history(config)
     existing_posts = load_existing_posts(config)
     forced_category = args.category
-    topic = select_topic(config, history, existing_posts, target_date, forced_category)
+    topic = select_topic(config, history, existing_posts, target_date, forced_category, args.topic_request)
     logger.info("Selected topic: %s (%s)", topic.idea or "<model-proposed>", topic.category_name)
 
     try:
@@ -423,7 +424,7 @@ def run_pipeline(args: argparse.Namespace) -> int:
 
 
 def approve_draft(args: argparse.Namespace) -> int:
-    config = load_config(args.config)
+    config = apply_length_profile(load_config(args.config), args.length)
     slug = args.approve.strip()
     if not slug:
         raise PublishError("--approve requires a slug.")
@@ -513,6 +514,8 @@ def main() -> int:
     parser.add_argument("--date", default=None, help="Override the publication date (YYYY-MM-DD)")
     parser.add_argument("--allow-same-day", action="store_true", help="Allow an additional manual article on a date that already has a post")
     parser.add_argument("--category", default=None, help="Force a category slug")
+    parser.add_argument("--topic-request", default=None, help="Generate an article for this requested topic")
+    parser.add_argument("--length", choices=["standard", "short"], default="standard", help="Article length profile")
     parser.add_argument("--no-research", action="store_true")
     parser.add_argument("--approve", default=None, help="Publish a previously generated draft by slug")
     parser.add_argument("--refresh-date", action="store_true", help="With --approve, set pubDate to today")

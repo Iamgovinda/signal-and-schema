@@ -135,6 +135,8 @@ def _build_prompt(
 ) -> str:
     content = config["content"]
     target = f"{content.get('target_min_words', 1200)}–{content.get('target_max_words', 1800)}"
+    min_sections = int(content.get("min_h2_sections", 4))
+    planned_sections = f"{min_sections}-{max(min_sections, min_sections + 2)}"
     categories = ", ".join(category["name"] for category in content["categories"])
     recent = "\n".join(f"- {title}" for title in existing_titles[-40:]) or "- (none yet)"
     invented_note = ""
@@ -161,7 +163,7 @@ TARGET LENGTH: {target} words of body prose (excluding code blocks is not allowe
 
 LENGTH CONTROL:
 - Treat {content.get('target_min_words', 1200)} words as a hard minimum for body_markdown, not an estimate.
-- Plan 6-8 substantive sections and develop each with concrete explanations, trade-offs, and examples.
+- Plan {planned_sections} substantive sections and develop each with concrete explanations, trade-offs, and examples.
 - Before returning JSON, check the body length. If it is short, expand it with useful technical detail until it clears the minimum.
 - Do not satisfy the length target with repetition, code blocks, or headings.
 AUDIENCE: working data engineers, analytics engineers, and software engineers who want practical depth.
@@ -172,7 +174,7 @@ RECENT AND EXISTING ARTICLE TITLES (do not duplicate their topics, angles, or ex
 
 EDITORIAL REQUIREMENTS:
 - Open with 2-4 short introductory paragraphs that establish a concrete engineering problem. Do not use an H1.
-- Use "##" for main sections and "###" for subsections. At least 4 H2 sections.
+- Use "##" for main sections and "###" for subsections. At least {min_sections} H2 sections.
 - Include at least one realistic code example (fenced block with a language identifier). The code must be
   syntactically plausible, use realistic names, and be explained in prose. Do not include pseudo-code without
   labelling it as such.

@@ -199,6 +199,7 @@ def select_topic(
     existing_posts: list[dict[str, Any]],
     target_date: date,
     forced_category: str | None = None,
+    topic_request: str | None = None,
 ) -> Topic:
     if forced_category:
         from scripts.config import category_by_slug
@@ -206,8 +207,37 @@ def select_topic(
         category = category_by_slug(config, forced_category)
         if category is None:
             raise ValueError(f"Unknown category: {forced_category}")
+    elif topic_request and topic_request.strip():
+        words = set(re.findall(r"[a-z0-9]+", topic_request.lower()))
+        ranked = []
+        for candidate in config["content"]["categories"]:
+            category_words = set(re.findall(r"[a-z0-9]+", f"{candidate['name']} {candidate['slug']}".lower()))
+            ranked.append((len(words & category_words), candidate))
+        best_score = max(score for score, _ in ranked)
+        category = next(item for score, item in ranked if score == best_score) if best_score else select_category(config, history)
     else:
         category = select_category(config, history)
+
+    if topic_request and topic_request.strip():
+        idea = topic_request.strip()
+        key = _idea_key(idea)
+        if key in history_keys(history):
+            raise ValueError(f"This requested topic has already been published: {idea}")
+        similarity = max(
+            (title_similarity(idea, title) for title in covered_titles(history) + [p["title"] for p in existing_posts if p.get("title")]),
+            default=0.0,
+        )
+        if similarity >= 0.8:
+            raise ValueError(f"This requested topic is too similar to an article already published: {idea}")
+        return Topic(
+            key=key,
+            idea=idea,
+            category_slug=category["slug"],
+            category_name=category["name"],
+            keywords=_keywords_for(idea, category["name"]),
+            research_queries=[idea, f"{idea} official documentation", f"{idea} best practices"],
+            source_seeds=[str(url) for url in category.get("sources", [])],
+        )
 
     ideas: list[str] = [str(idea) for idea in category.get("ideas", [])]
     used_keys = history_keys(history)

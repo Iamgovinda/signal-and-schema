@@ -33,7 +33,7 @@ Research depends on source sites being reachable from the runner. The pipeline r
 
 ## GitHub Pages and scheduled publishing
 
-The workflow at `.github/workflows/daily-blog.yml` runs at 07:00 Nepal Time (`01:15 UTC`) and supports manual runs. It serializes runs, generates and validates the article, commits content/history with the Actions bot, builds the site, deploys Pages, and sends a success notification only after deployment succeeds. Failures in generation, validation, commit, build, or deployment trigger a failure notification when Gmail secrets are available.
+The workflow at `.github/workflows/daily-blog.yml` runs at 07:00 Nepal Time (`01:15 UTC`) and supports manual runs. It serializes runs, generates and validates the article, commits content/history under Gobinda Jamakatel's GitHub identity, builds the site, deploys Pages, and sends a success notification only after deployment succeeds. Failures in generation, validation, commit, build, or deployment trigger a failure notification when Gmail secrets are available.
 
 1. Push this repository to GitHub and set the repository's Pages source to **GitHub Actions**.
 2. Create a Gemini API key in [Google AI Studio](https://aistudio.google.com/apikey) using a project on the free tier. Do not link Cloud Billing or add paid credits if you want to keep usage at $0. In **Settings → Secrets and variables → Actions**, add it as a repository secret named `GEMINI_API_KEY`. Never commit the key or paste it into chat.
@@ -44,6 +44,8 @@ The workflow at `.github/workflows/daily-blog.yml` runs at 07:00 Nepal Time (`01
 7. Enable Actions and run **Daily AI blog → Run workflow** once with automatic mode to verify the setup.
 
 Manual **Daily AI blog → Run workflow** dispatches allow an additional post on the same Nepal date by default. The scheduled daily run stays limited to one post. Topic history, existing titles, and similarity validation prevent publishing a previously used topic. Turn off **Allow a manual run to publish another article today** to keep the one-post-per-day guard for a particular manual run.
+
+For a custom post, enter a topic or short writing brief in **Topic request** (for example, `Short Databricks interview questions`) and choose **Short** or **Standard** under **Article length**. Leave the topic blank to use the automatic topic selector. A short article targets 550–800 words and is validated with a 450–1,000 word range. The standard profile uses the configured site defaults.
 
 The workflow requires repository Actions permissions to write contents and Pages deployment permissions. It does not require a personal access token: `GITHUB_TOKEN` is used with the workflow's scoped permissions. The schedule runs from the repository's default branch. For human review, manually run the workflow in `approval` mode; it stores and emails a draft without deploying. To publish that draft, run it again in `approve` mode and enter the draft slug.
 
