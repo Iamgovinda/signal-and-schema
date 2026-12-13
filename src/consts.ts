@@ -11,7 +11,7 @@ export const SITE = {
     bio: 'I build data platforms and the software around them. I write about pipelines, databases, cloud architecture, and the small decisions that make systems reliable.',
     links: {
       github: 'https://github.com/iamgovinda',
-      linkedin: 'https://www.linkedin.com/in/iamgovinda/',
+      linkedin: 'https://www.linkedin.com/in/gobindajamkatel/',
     },
   },
   locale: 'en',
