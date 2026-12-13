@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "rotation_counter": 4,
+  "rotation_counter": 5,
   "entries": [
     {
       "date": "2026-12-13",
@@ -105,7 +105,33 @@
       "provider": "gemini",
       "model": "gemini-3.5-flash-lite",
       "created_at": "2026-12-13T12:36:51Z"
+    },
+    {
+      "date": "2026-12-13",
+      "title": "Choosing Between Synapse Dedicated SQL Pools and Serverless",
+      "slug": "synapse-dedicated-sql-pools-vs-serverless",
+      "topic_key": "synapse-dedicated-sql-pools-versus-serverless",
+      "category": "azure-data-engineering",
+      "tags": [
+        "Azure Synapse",
+        "SQL Pool",
+        "Data Warehousing",
+        "Cloud Analytics"
+      ],
+      "keywords": [
+        "synapse",
+        "dedicated",
+        "sql",
+        "pools",
+        "versus",
+        "serverless"
+      ],
+      "word_count": 1462,
+      "status": "published",
+      "provider": "openrouter",
+      "model": "openrouter/free",
+      "created_at": "2026-12-13T13:23:51Z"
     }
   ],
-  "updated_at": "2026-12-13T12:36:51Z"
+  "updated_at": "2026-12-13T13:23:51Z"
 }
