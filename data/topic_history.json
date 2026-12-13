@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "rotation_counter": 3,
+  "rotation_counter": 4,
   "entries": [
     {
       "date": "2026-12-13",
@@ -79,7 +79,33 @@
       "provider": "gemini",
       "model": "gemini-3.5-flash-lite",
       "created_at": "2026-12-13T11:58:46Z"
+    },
+    {
+      "date": "2026-12-13",
+      "title": "Demystifying Apache Spark Structured Streaming Checkpoints",
+      "slug": "demystifying-apache-spark-structured-streaming-checkpoints",
+      "topic_key": "structured-streaming-checkpoints-explained",
+      "category": "spark-pyspark",
+      "tags": [
+        "Apache Spark",
+        "PySpark",
+        "Streaming",
+        "Data Engineering",
+        "Fault Tolerance"
+      ],
+      "keywords": [
+        "structured",
+        "streaming",
+        "checkpoints",
+        "explained",
+        "apache spark & pyspark"
+      ],
+      "word_count": 1014,
+      "status": "published",
+      "provider": "gemini",
+      "model": "gemini-3.5-flash-lite",
+      "created_at": "2026-12-13T12:36:51Z"
     }
   ],
-  "updated_at": "2026-12-13T11:58:46Z"
+  "updated_at": "2026-12-13T12:36:51Z"
 }
