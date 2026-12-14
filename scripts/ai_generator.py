@@ -155,26 +155,30 @@ def _build_prompt(
             + "\n".join(f"- {item}" for item in feedback)
         )
 
-    return f"""Write a technical blog article.
-
-DATE: {target_date.isoformat()}
-CATEGORY: {topic.category_name}
-TOPIC / ANGLE: {getattr(topic, "idea", "") or "(choose a fresh topic within the category)"}
-{invented_note}
-TARGET LENGTH: {target} words of body prose (excluding code blocks is not allowed as an excuse to write less).
+    if content.get("interview_mode"):
+        length_instructions = (
+            f"TARGET LENGTH: about {content.get('target_min_words', 300)}-{content.get('target_max_words', 500)} "
+            "words; prioritize a complete answer over hitting a word count. Do not pad."
+        )
+        editorial_requirements = f"""FORMAT: concise technical interview answer.
+- Treat TOPIC / ANGLE as a subject seed. Phrase the title as one clear interview question (for example, "How do you handle shuffle in Spark?").
+- Answer that exact question immediately. The first body line must be **Short answer:** followed by a direct answer in 1-3 sentences.
+- Then explain the key reasoning and trade-off in a few short sections. Use headings only when they help; there is no required section, paragraph, or code-block count.
+- Aim for {content.get('target_min_words', 300)}-{content.get('target_max_words', 500)} useful words. Stay focused and never add filler to reach a number.
+- Add a small, realistic code or architecture example only when it makes the answer clearer. Explain any important assumption.
+- End with one practical takeaway or a concise interview-ready summary; do not add boilerplate conclusions or generic mistake lists.
+- Do not use an H1 or include YAML frontmatter. Keep Markdown clean, use short paragraphs, and avoid unsupported claims.
+- For Databricks ML pipeline topics, distinguish ingestion, validation, feature/label preparation, training, and orchestration only where relevant to the question.
+"""
+    else:
+        length_instructions = f"""TARGET LENGTH: {target} words of body prose (excluding code blocks is not allowed as an excuse to write less).
 
 LENGTH CONTROL:
 - Treat {content.get('target_min_words', 1200)} words as a hard minimum for body_markdown, not an estimate.
 - Plan {planned_sections} substantive sections and develop each with concrete explanations, trade-offs, and examples.
 - Before returning JSON, check the body length. If it is short, expand it with useful technical detail until it clears the minimum.
-- Do not satisfy the length target with repetition, code blocks, or headings.
-AUDIENCE: working data engineers, analytics engineers, and software engineers who want practical depth.
-ALLOWED CATEGORIES: {categories}
-
-RECENT AND EXISTING ARTICLE TITLES (do not duplicate their topics, angles, or examples):
-{recent}
-
-EDITORIAL REQUIREMENTS:
+- Do not satisfy the length target with repetition, code blocks, or headings."""
+        editorial_requirements = f"""EDITORIAL REQUIREMENTS:
 - Open with 2-4 short introductory paragraphs that establish a concrete engineering problem. Do not use an H1.
 - Use "##" for main sections and "###" for subsections. At least {min_sections} H2 sections.
 - Include at least one realistic code example (fenced block with a language identifier). The code must be
@@ -187,6 +191,22 @@ EDITORIAL REQUIREMENTS:
 - Do not include YAML frontmatter in body_markdown.
 - Use short paragraphs, descriptive headings, and tables where a comparison is clearer than prose.
 - If the research material is thin on a sub-topic, state the limitation instead of inventing detail.
+"""
+
+    return f"""Write a technical blog article.
+
+DATE: {target_date.isoformat()}
+CATEGORY: {topic.category_name}
+TOPIC / ANGLE: {getattr(topic, "idea", "") or "(choose a fresh topic within the category)"}
+{invented_note}
+{length_instructions}
+AUDIENCE: working data engineers, analytics engineers, and software engineers who want practical depth.
+ALLOWED CATEGORIES: {categories}
+
+RECENT AND EXISTING ARTICLE TITLES (do not duplicate their topics, angles, or examples):
+{recent}
+
+{editorial_requirements}
 
 METADATA RULES:
 - title: specific and SEO-friendly, under {content.get('max_title_chars', 110)} characters, no clickbait, no "Ultimate guide".

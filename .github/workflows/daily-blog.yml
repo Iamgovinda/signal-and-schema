@@ -25,10 +25,10 @@ on:
         type: string
         required: false
       article_length:
-        description: Article length
+        description: Short interview answer by default; choose Standard for a long-form article
         type: choice
         options: [standard, short]
-        default: standard
+        default: short
 
 concurrency:
   group: daily-blog-${{ github.ref }}
@@ -80,7 +80,7 @@ jobs:
           DRAFT_SLUG: ${{ inputs.draft_slug || '' }}
           ALLOW_SAME_DAY: ${{ github.event_name == 'workflow_dispatch' && inputs.allow_same_day }}
           TOPIC_REQUEST: ${{ inputs.topic_request || '' }}
-          ARTICLE_LENGTH: ${{ inputs.article_length || 'standard' }}
+          ARTICLE_LENGTH: ${{ inputs.article_length || 'short' }}
         run: |
           if [ "$PUBLISH_MODE" = "approve" ]; then
             test -n "$DRAFT_SLUG"
@@ -103,7 +103,7 @@ jobs:
         if: steps.generate.outputs.status == 'published' || steps.generate.outputs.status == 'draft'
         env:
           ARTICLE_PATH: ${{ steps.generate.outputs.article_path }}
-          ARTICLE_LENGTH: ${{ inputs.article_length || 'standard' }}
+          ARTICLE_LENGTH: ${{ inputs.article_length || 'short' }}
         run: python scripts/content_validator.py --length "$ARTICLE_LENGTH" "$ARTICLE_PATH"
 
       - name: Commit article and topic history

@@ -320,10 +320,13 @@ def validate_article(
     # --- Body structure ---------------------------------------------------
     words = word_count(body)
     report.metrics["word_count"] = words
+    interview_mode = bool(content.get("interview_mode", False))
     min_words = int(content.get("min_words", 900))
     max_words = int(content.get("max_words", 2600))
     if not full_body_required:
         report.add("length", "pass", f"{words} words (partial validation)")
+    elif interview_mode and (words < min_words or words > max_words):
+        report.add("length", "warn", f"Interview article has {words} words; preferred range is {min_words}–{max_words}.")
     elif words < min_words:
         report.add("length", "fail", f"Article is too short: {words} words (minimum {min_words}).")
     elif words > max_words:
@@ -339,30 +342,41 @@ def validate_article(
     h3_count = len(H3_RE.findall(body))
     report.metrics.update({"h2_count": len(h2_headings), "h3_count": h3_count})
     min_h2 = int(content.get("min_h2_sections", 4))
-    if len(h2_headings) < min_h2:
+    if interview_mode:
+        report.add("structure", "pass", f"Flexible interview structure ({len(h2_headings)} H2 sections)")
+    elif len(h2_headings) < min_h2:
         report.add("structure", "fail", f"Expected at least {min_h2} H2 sections, found {len(h2_headings)}.")
     else:
         report.add("structure", "pass", f"{len(h2_headings)} H2 sections, {h3_count} H3 sections")
 
     intro = body.split("\n## ", 1)[0]
     intro_words = word_count(intro)
-    if full_body_required and intro_words < 60:
+    if full_body_required and not interview_mode and intro_words < 60:
         report.add("introduction", "fail", f"Introduction is too short ({intro_words} words).")
     else:
         report.add("introduction", "pass", f"{intro_words} words")
 
     lowered_headings = " | ".join(h2_headings).lower()
-    if not re.search(r"conclusion|takeaways|summary", lowered_headings):
+    if interview_mode:
+        if not title.endswith("?"):
+            report.add("interview-question", "fail", "Interview article titles must be phrased as a question and end with '?'.")
+        else:
+            report.add("interview-question", "pass", "Question-style interview title")
+        if not re.match(r"^\*\*(?:Short answer|Answer):\*\*\s+\S", body, flags=re.IGNORECASE):
+            report.add("direct-answer", "fail", "Start the article with a concise '**Short answer:**' response.")
+        else:
+            report.add("direct-answer", "pass", "Direct answer appears first")
+    elif not re.search(r"conclusion|takeaways|summary", lowered_headings):
         report.add("conclusion", "fail", "Missing a conclusion/takeaways section.")
     else:
         report.add("conclusion", "pass", "Conclusion section present")
 
-    if not re.search(r"mistake|pitfall|anti[- ]pattern|what not to do", lowered_headings):
+    if not interview_mode and not re.search(r"mistake|pitfall|anti[- ]pattern|what not to do", lowered_headings):
         report.add("pitfalls", "fail", "Missing a common mistakes/pitfalls section.")
     else:
         report.add("pitfalls", "pass", "Common mistakes section present")
 
-    if not re.search(r"example|walkthrough|in practice|use case|scenario|case study", body.lower()) and not FENCE_RE.search(body):
+    if not interview_mode and not re.search(r"example|walkthrough|in practice|use case|scenario|case study", body.lower()) and not FENCE_RE.search(body):
         report.add("examples", "fail", "No concrete example, walkthrough, or use case found.")
     else:
         report.add("examples", "pass", "Practical example present")
@@ -383,7 +397,7 @@ def validate_article(
         report.add("code-fences", "pass", f"{len(blocks)} balanced code block(s)")
 
     category_requires_code = bool(category.get("requires_code", True)) if category else True
-    if category_requires_code and len(blocks) < int(validation.get("min_code_blocks", 1)):
+    if not interview_mode and category_requires_code and len(blocks) < int(validation.get("min_code_blocks", 1)):
         report.add("code-examples", "fail", "This category requires at least one code example.")
     elif blocks:
         report.add("code-examples", "pass", "Code examples present")
@@ -537,7 +551,7 @@ def _cli() -> int:
     parser.add_argument("paths", nargs="*", help="Markdown files to validate")
     parser.add_argument("--all", action="store_true", help="Validate every published article")
     parser.add_argument("--config", default=None)
-    parser.add_argument("--length", choices=["standard", "short"], default="standard", help="Article length profile")
+    parser.add_argument("--length", choices=["standard", "short"], default="short", help="Article length profile")
     parser.add_argument("--research-context", default=None, help="research.json produced by the pipeline")
     parser.add_argument("--expected-category", default=None)
     parser.add_argument("--json", action="store_true", help="Print the report as JSON")

@@ -517,7 +517,7 @@ def main() -> int:
     parser.add_argument("--allow-same-day", action="store_true", help="Allow an additional manual article on a date that already has a post")
     parser.add_argument("--category", default=None, help="Force a category slug")
     parser.add_argument("--topic-request", default=None, help="Generate an article for this requested topic")
-    parser.add_argument("--length", choices=["standard", "short"], default="standard", help="Article length profile")
+    parser.add_argument("--length", choices=["standard", "short"], default="short", help="Article length profile")
     parser.add_argument("--no-research", action="store_true")
     parser.add_argument("--approve", default=None, help="Publish a previously generated draft by slug")
     parser.add_argument("--refresh-date", action="store_true", help="With --approve, set pubDate to today")

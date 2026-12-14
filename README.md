@@ -24,7 +24,7 @@ The default provider is Gemini (`gemini-3.5-flash-lite`) through Google's Intera
 ```powershell
 python -m scripts.publish --mode dry-run --provider mock
 python -m scripts.publish --mode automatic
-python -m scripts.content_validator --all
+python -m scripts.content_validator --length standard --all
 ```
 
 The generator rotates through configured categories, avoids titles and topic keys already in `data/topic_history.json`, researches configured official documentation domains and Wikipedia, checks metadata, references, length, code, and repeated content, and writes a JSON run report under `reports/`. Failed validation stops before an article is written. A date with an existing post is treated as already published. Approval mode writes to `drafts/`; run `python -m scripts.publish --approve <slug>` to revalidate and promote a draft.
@@ -46,7 +46,7 @@ The workflow at `.github/workflows/daily-blog.yml` runs daily at 12:00 Nepal Tim
 
 Publication remains limited to one post per Nepal date. Manual **Daily AI blog → Run workflow** dispatches allow an additional post on the same Nepal date by default. Topic history, existing titles, and similarity validation prevent publishing a previously used topic. Turn off **Allow a manual run to publish another article today** to keep the one-post-per-day guard for a particular manual run.
 
-For a custom post, enter a topic or short writing brief in **Topic request** (for example, `Short Databricks interview questions`) and choose **Short** or **Standard** under **Article length**. Leave the topic blank to use the automatic topic selector. A short article targets 550–800 words and is validated with a 450–1,000 word range. The standard profile uses the configured site defaults.
+Short interview answers are now the default for scheduled and manual publishing. Titles are phrased as interview questions, and each article begins with a direct **Short answer** before explaining the reasoning and trade-offs. The short profile aims for 300–500 words, but word count and section count are advisory; Markdown/frontmatter, references, links, and code-fence balance remain validated. Use **Standard** under **Article length** for a long-form guide. Topic seeds now include distributed data pipeline design and Databricks ML pipelines. Leave **Topic request** blank to let the pipeline choose an unused question, or enter a specific question such as `How do you handle shuffle in Spark?`.
 
 The workflow requires repository Actions permissions to write contents and Pages deployment permissions. It does not require a personal access token: `GITHUB_TOKEN` is used with the workflow's scoped permissions. The schedule runs from the repository's default branch. For human review, manually run the workflow in `approval` mode; it stores and emails a draft without deploying. To publish that draft, run it again in `approve` mode and enter the draft slug.
 

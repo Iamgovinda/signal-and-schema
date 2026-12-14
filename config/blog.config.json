@@ -111,7 +111,9 @@
           "Handling late-arriving data in batch pipelines",
           "A pragmatic data quality gate before the warehouse",
           "Cost-aware partitioning for cloud object storage",
-          "Schema evolution strategies for Parquet and Delta Lake"
+          "Schema evolution strategies for Parquet and Delta Lake",
+          "How do you make a distributed data pipeline idempotent?",
+          "How do you handle late data in a distributed pipeline without duplicate outputs?"
         ]
       },
       {
@@ -187,14 +189,17 @@
         "requires_code": true,
         "sources": [
           "https://docs.databricks.com/aws/en/",
-          "https://docs.delta.io/latest/index.html"
+          "https://docs.delta.io/latest/index.html",
+          "https://docs.databricks.com/aws/en/machine-learning/"
         ],
         "ideas": [
           "Designing a Unity Catalog governance model",
           "Delta Lake time travel and retention trade-offs",
           "Cluster policies and cost control",
           "Databricks Workflows versus notebooks in production",
-          "Liquid clustering versus traditional partitioning"
+          "Liquid clustering versus traditional partitioning",
+          "How would you build a production ML data pipeline in Databricks?",
+          "How do you make a Databricks pipeline reliable when tasks are retried?"
         ]
       },
       {
@@ -328,7 +333,10 @@
           "Queues versus streams for pipeline handoffs",
           "Caching layers and invalidation in analytics",
           "Backpressure in data pipelines",
-          "Designing multi-tenant analytics"
+          "Designing multi-tenant analytics",
+          "How would you design a fault-tolerant distributed data pipeline?",
+          "How do you handle backpressure in a distributed data pipeline?",
+          "How do you choose between a queue and a stream for a data pipeline?"
         ]
       },
       {

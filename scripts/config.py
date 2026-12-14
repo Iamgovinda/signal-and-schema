@@ -124,17 +124,29 @@ def category_by_name(config: dict[str, Any], name: str) -> dict[str, Any] | None
 
 def apply_length_profile(config: dict[str, Any], profile: str | None) -> dict[str, Any]:
     """Apply a per-run article length profile to a loaded configuration."""
-    normalized = (profile or "standard").strip().lower()
+    normalized = (profile or "short").strip().lower()
     if normalized not in {"standard", "short"}:
         raise ConfigError(f"Unknown article length profile: {profile}")
     if normalized == "short":
         config["content"].update(
             {
-                "min_words": 450,
-                "target_min_words": 550,
-                "target_max_words": 800,
-                "max_words": 1000,
-                "min_h2_sections": 3,
+                "min_words": 180,
+                "target_min_words": 300,
+                "target_max_words": 500,
+                "max_words": 700,
+                "min_h2_sections": 0,
+                "interview_mode": True,
+            }
+        )
+    else:
+        config["content"].update(
+            {
+                "min_words": 900,
+                "target_min_words": 1200,
+                "target_max_words": 1800,
+                "max_words": 2600,
+                "min_h2_sections": 4,
+                "interview_mode": False,
             }
         )
     return config
