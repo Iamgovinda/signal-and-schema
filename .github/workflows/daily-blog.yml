@@ -6,6 +6,8 @@ on:
     - cron: '15 2,9 * * *'
     # 19:30 Nepal Time (13:45 UTC).
     - cron: '45 13 * * *'
+    # 20:00 Nepal Time (14:15 UTC).
+    - cron: '15 14 * * *'
   workflow_dispatch:
     inputs:
       mode:
