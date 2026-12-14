@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "rotation_counter": 6,
+  "rotation_counter": 8,
   "entries": [
     {
       "date": "2026-12-13",
@@ -157,7 +157,58 @@
       "provider": "groq",
       "model": "openai/gpt-oss-120b",
       "created_at": "2026-12-13T13:46:32Z"
+    },
+    {
+      "date": "2026-12-13",
+      "title": "Practical Snowpipe Ingestion Patterns for Low‑Latency Data Pipelines",
+      "slug": "practical-snowpipe-ingestion-patterns",
+      "topic_key": "snowpipe-ingestion-patterns",
+      "category": "snowflake",
+      "tags": [
+        "Snowpipe",
+        "Ingestion Patterns",
+        "Data Engineering",
+        "Snowflake",
+        "Streaming"
+      ],
+      "keywords": [
+        "snowpipe",
+        "ingestion",
+        "patterns",
+        "snowflake"
+      ],
+      "word_count": 1286,
+      "status": "published",
+      "provider": "groq",
+      "model": "openai/gpt-oss-120b",
+      "created_at": "2026-12-13T13:57:11Z"
+    },
+    {
+      "date": "2026-12-14",
+      "title": "When a Data Vault Actually Helps: Practical Guidance for Modern Data Teams",
+      "slug": "when-data-vault-helps-practical-guidance",
+      "topic_key": "when-a-data-vault-actually-helps",
+      "category": "data-warehousing",
+      "tags": [
+        "Data Vault",
+        "Data Modeling",
+        "Data Warehouse",
+        "ETL",
+        "dbt"
+      ],
+      "keywords": [
+        "data",
+        "vault",
+        "actually",
+        "helps",
+        "data warehousing & data modeling"
+      ],
+      "word_count": 1440,
+      "status": "published",
+      "provider": "groq",
+      "model": "openai/gpt-oss-120b",
+      "created_at": "2026-12-14T03:51:49Z"
     }
   ],
-  "updated_at": "2026-12-13T13:46:32Z"
+  "updated_at": "2026-12-14T03:51:49Z"
 }
