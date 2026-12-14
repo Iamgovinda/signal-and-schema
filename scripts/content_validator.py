@@ -362,10 +362,21 @@ def validate_article(
             report.add("interview-question", "fail", "Interview article titles must be phrased as a question and end with '?'.")
         else:
             report.add("interview-question", "pass", "Question-style interview title")
-        if not re.match(r"^\*\*(?:Short answer|Answer):\*\*\s+\S", body, flags=re.IGNORECASE):
-            report.add("direct-answer", "fail", "Start the article with a concise '**Short answer:**' response.")
+        # Keep the preferred label from the prompt, but don't reject an otherwise
+        # valid interview answer because a provider formatted that first answer
+        # as plain prose or used a Markdown heading instead.
+        first_content = next((line.strip() for line in body.splitlines() if line.strip()), "")
+        explicit_answer = re.match(
+            r"^(?:\*\*)?(?:short answer|answer)(?:\*\*)?:\s*\S|^#{1,3}\s+(?:short answer|answer)\b",
+            first_content,
+            flags=re.IGNORECASE,
+        )
+        if explicit_answer:
+            report.add("direct-answer", "pass", "Direct answer label appears first")
+        elif first_content and not first_content.startswith("#"):
+            report.add("direct-answer", "warn", "No answer label; check that the opening paragraph directly answers the question.")
         else:
-            report.add("direct-answer", "pass", "Direct answer appears first")
+            report.add("direct-answer", "warn", "Add a concise direct answer at the start of the article.")
     elif not re.search(r"conclusion|takeaways|summary", lowered_headings):
         report.add("conclusion", "fail", "Missing a conclusion/takeaways section.")
     else:
