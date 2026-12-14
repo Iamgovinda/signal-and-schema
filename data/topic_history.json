@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "rotation_counter": 10,
+  "rotation_counter": 11,
   "entries": [
     {
       "date": "2026-12-13",
@@ -259,7 +259,33 @@
       "provider": "gemini",
       "model": "gemini-3.5-flash-lite",
       "created_at": "2026-12-14T17:24:48Z"
+    },
+    {
+      "date": "2026-12-14",
+      "title": "How do you design LLM function calling patterns that fail gracefully?",
+      "slug": "llm-function-calling-patterns-fail-gracefully",
+      "topic_key": "function-calling-patterns-that-fail-gracefully",
+      "category": "ai-llms",
+      "tags": [
+        "AI & LLMs",
+        "Python Programming",
+        "Software Engineering",
+        "System Design"
+      ],
+      "keywords": [
+        "function",
+        "calling",
+        "patterns",
+        "fail",
+        "gracefully",
+        "ai & llms"
+      ],
+      "word_count": 265,
+      "status": "published",
+      "provider": "gemini",
+      "model": "gemini-3.5-flash-lite",
+      "created_at": "2026-12-14T17:45:58Z"
     }
   ],
-  "updated_at": "2026-12-14T17:24:48Z"
+  "updated_at": "2026-12-14T17:45:58Z"
 }
