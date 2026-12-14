@@ -2,8 +2,10 @@ name: Daily AI blog
 
 on:
   schedule:
-    # 08:00, 15:00, and 19:00 Nepal Time (02:15, 09:15, and 13:15 UTC).
-    - cron: '15 2,9,13 * * *'
+    # 08:00 and 15:00 Nepal Time (02:15 and 09:15 UTC).
+    - cron: '15 2,9 * * *'
+    # 19:05 Nepal Time (13:20 UTC).
+    - cron: '20 13 * * *'
   workflow_dispatch:
     inputs:
       mode:
