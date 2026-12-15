@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "rotation_counter": 12,
+  "rotation_counter": 13,
   "entries": [
     {
       "date": "2026-12-13",
@@ -309,7 +309,32 @@
       "provider": "gemini",
       "model": "gemini-3.5-flash-lite",
       "created_at": "2026-12-15T04:48:13Z"
+    },
+    {
+      "date": "2026-12-15",
+      "title": "What should be on a code review checklist for data pull requests?",
+      "slug": "code-review-checklist-data-pull-requests",
+      "topic_key": "a-code-review-checklist-for-data-pull-requests",
+      "category": "software-engineering",
+      "tags": [
+        "Code Review",
+        "Data Engineering",
+        "Pull Requests"
+      ],
+      "keywords": [
+        "code",
+        "review",
+        "checklist",
+        "data",
+        "pull",
+        "requests"
+      ],
+      "word_count": 314,
+      "status": "published",
+      "provider": "groq",
+      "model": "openai/gpt-oss-120b",
+      "created_at": "2026-12-15T09:48:21Z"
     }
   ],
-  "updated_at": "2026-12-15T04:48:13Z"
+  "updated_at": "2026-12-15T09:48:21Z"
 }
