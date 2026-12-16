@@ -117,7 +117,9 @@ Your job is to write one original, accurate, useful article. You are accountable
 Hard rules:
 1. NEVER invent references, statistics, benchmarks, version numbers, quotes, or company facts. If the research
    material does not support a specific number, make a qualitative statement instead of inventing one.
-2. Cite ONLY the URLs listed in the research material. Do not add other links to the article body.
+2. Cite ONLY exact URLs copied from the numbered VERIFIED SOURCE MATERIAL entries. Do not derive, shorten,
+   redirect, or add other URLs to the sources array or article body. If a source does not support a claim, omit
+   that claim rather than finding another source from memory.
 3. Use concrete, fictional examples for company or dataset names. Never include confidential employer, client,
    or customer information.
 4. Do not mention being an AI, do not write meta-commentary about the article, and do not apologise.
@@ -161,7 +163,7 @@ def _build_prompt(
             "words; prioritize a complete answer over hitting a word count. Do not pad."
         )
         editorial_requirements = f"""FORMAT: concise technical interview answer.
-- Treat TOPIC / ANGLE as a subject seed. Phrase the title as one clear interview question (for example, "How do you handle shuffle in Spark?").
+- Treat TOPIC / ANGLE as a subject seed, not as a title to copy. Write the title as one natural, grammatically complete interview question. It must start with an interrogative form such as "How do you", "How would you", "What is", "When would you", or "Why does", and end with a question mark. Do not use statement titles or "How to ..." titles.
 - Answer that exact question immediately. The first body line must be **Short answer:** followed by a direct answer in 1-3 sentences.
 - Then explain the key reasoning and trade-off in a few short sections. Use headings only when they help; there is no required section, paragraph, or code-block count.
 - Aim for {content.get('target_min_words', 300)}-{content.get('target_max_words', 500)} useful words. Stay focused and never add filler to reach a number.
@@ -169,6 +171,7 @@ def _build_prompt(
 - End with one practical takeaway or a concise interview-ready summary; do not add boilerplate conclusions or generic mistake lists.
 - Do not use an H1 or include YAML frontmatter. Keep Markdown clean, use short paragraphs, and avoid unsupported claims.
 - For Databricks ML pipeline topics, distinguish ingestion, validation, feature/label preparation, training, and orchestration only where relevant to the question.
+- Before returning JSON, verify the title is a real interview question and every source URL is copied exactly from a numbered VERIFIED SOURCE MATERIAL entry.
 """
     else:
         length_instructions = f"""TARGET LENGTH: {target} words of body prose (excluding code blocks is not allowed as an excuse to write less).
@@ -215,7 +218,7 @@ METADATA RULES:
 - category: exactly one of the allowed category names.
 - tags: 3-{content.get('max_tags', 6)} short tags, title case, no duplicates.
 - primary_keyword: a concise search phrase that accurately describes the article.
-- sources: choose 2-{config['validation'].get('min_references', 2) + 2} entries from the research material. Include each source title and exact URL.
+- sources: choose 2-{config['validation'].get('min_references', 2) + 2} entries from the numbered VERIFIED SOURCE MATERIAL only. Copy each URL character-for-character; never use a remembered or inferred URL.
 
 RESEARCH MATERIAL:
 {research.brief()}
@@ -686,6 +689,42 @@ def _resolve_slug(slug: str, title: str, existing_slugs: set[str]) -> str:
     return candidate
 
 
+def _normalize_interview_title(title: str) -> str:
+    """Turn common topic-style model titles into a clear interview question."""
+    cleaned = " ".join(title.strip().strip("?.! ").split())
+    if not cleaned:
+        return title
+
+    if not re.match(
+        r"^(how|what|when|where|why|which|who|can|could|would|should|do|does|did|is|are|will|has|have)\b",
+        cleaned,
+        flags=re.IGNORECASE,
+    ):
+        # Drop a model-added subtitle such as "A Practical Walkthrough"; the
+        # short interview format needs one focused question as its title.
+        cleaned = cleaned.split(":", 1)[0].strip()
+
+    if re.match(r"^how\s+to\s+", cleaned, flags=re.IGNORECASE):
+        remainder = re.sub(r"^how\s+to\s+", "", cleaned, flags=re.IGNORECASE)
+        question = f"How do you {remainder[:1].lower()}{remainder[1:]}"
+    elif re.match(r"^designing\s+", cleaned, flags=re.IGNORECASE):
+        question = re.sub(r"^designing\s+", "How would you design ", cleaned, flags=re.IGNORECASE)
+    elif re.match(r"^building\s+", cleaned, flags=re.IGNORECASE):
+        question = re.sub(r"^building\s+", "How would you build ", cleaned, flags=re.IGNORECASE)
+    elif re.match(r"^handling\s+", cleaned, flags=re.IGNORECASE):
+        question = re.sub(r"^handling\s+", "How do you handle ", cleaned, flags=re.IGNORECASE)
+    elif re.match(r"^(how|what|when|where|why|which|who|can|could|would|should|do|does|did|is|are|will|has|have)\b", cleaned, flags=re.IGNORECASE):
+        question = cleaned
+    else:
+        question = f"How would you approach {cleaned[0].lower() + cleaned[1:]}"
+
+    question = question.rstrip("?.! ") + "?"
+    max_chars = 110
+    if len(question) > max_chars:
+        question = question[: max_chars - 1].rsplit(" ", 1)[0].rstrip("?.! ") + "?"
+    return question
+
+
 def generate_article(
     topic: Any,
     config: dict[str, Any],
@@ -757,8 +796,15 @@ def generate_article(
     body = re.sub(r"^---\s*\n.*?\n---\s*\n", "", body, flags=re.DOTALL)
     body = re.sub(r"^# .+\n+", "", body, count=1)
 
+    title = str(payload["title"]).strip().strip('"')
+    if config["content"].get("interview_mode"):
+        normalized_title = _normalize_interview_title(title)
+        if normalized_title != title:
+            logger.info("Normalized interview title to a question: %s", normalized_title)
+        title = normalized_title
+
     return ArticleDraft(
-        title=str(payload["title"]).strip().strip('"'),
+        title=title,
         slug=slug,
         description=" ".join(str(payload["description"]).split()),
         category=category,

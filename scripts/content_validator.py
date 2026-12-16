@@ -358,8 +358,16 @@ def validate_article(
 
     lowered_headings = " | ".join(h2_headings).lower()
     if interview_mode:
-        if not title.endswith("?"):
-            report.add("interview-question", "fail", "Interview article titles must be phrased as a question and end with '?'.")
+        if not re.match(
+            r"^(?:how|what|when|where|why|which|who|can|could|would|should|do|does|did|is|are|will|has|have)\b.*\?$",
+            title,
+            flags=re.IGNORECASE,
+        ):
+            report.add(
+                "interview-question",
+                "fail",
+                "Use a complete interview question title, such as 'How do you ...?', and end it with '?'.",
+            )
         else:
             report.add("interview-question", "pass", "Question-style interview title")
         # Keep the preferred label from the prompt, but don't reject an otherwise
@@ -449,8 +457,29 @@ def validate_article(
         for link in links
         if not (urlparse(link).scheme in {"http", "https", "mailto"} or link.startswith(("#", "/", "./", "../")))
     ]
+    if research_urls is not None and validation.get("strict_references", True):
+        allowed_links = {str(url).lower().rstrip("/") for url in research_urls}
+        external_links = [
+            link.rstrip(".,;:!?")
+            for link in links + BARE_URL_RE.findall(body)
+            if urlparse(link).scheme in {"http", "https"}
+        ]
+        unverified_links = [
+            link
+            for link in dict.fromkeys(external_links)
+            if link.lower().rstrip("/") not in allowed_links
+        ]
+    else:
+        unverified_links = []
+
     if bad_links:
         report.add("links", "fail", f"Invalid Markdown links: {bad_links[:3]}")
+    elif unverified_links:
+        report.add(
+            "links",
+            "fail",
+            f"Use only exact URLs from verified research sources in article links: {unverified_links[:3]}",
+        )
     elif "localhost" in body or "127.0.0.1" in body:
         report.add("links", "fail", "Article links to localhost.")
     else:

@@ -25,6 +25,15 @@ WIKIPEDIA_API = "https://en.wikipedia.org/w/api.php"
 WIKIPEDIA_SUMMARY = "https://en.wikipedia.org/api/rest_v1/page/summary/"
 
 
+def _trusted_domain(host: str, trusted: list[str]) -> bool:
+    host = host.lower().split(":", 1)[0].lstrip(".")
+    return any(
+        host == str(domain).lower().lstrip(".")
+        or host.endswith("." + str(domain).lower().lstrip("."))
+        for domain in trusted
+    )
+
+
 class ResearchError(RuntimeError):
     pass
 
@@ -230,6 +239,7 @@ def gather_research(topic: Any, config: dict[str, Any]) -> ResearchBundle:
 
     max_sources = int(config["research"].get("max_sources", 6))
     max_chars = int(config["research"].get("max_chars_per_source", 5500))
+    trusted_domains = config["research"].get("trusted_domains", [])
 
     seen: set[str] = set()
     for seed in topic.source_seeds:
@@ -246,6 +256,10 @@ def gather_research(topic: Any, config: dict[str, Any]) -> ResearchBundle:
         if "html" not in content_type and "xml" not in content_type:
             bundle.warnings.append(f"Skipped non-HTML seed source: {seed}")
             continue
+        final_url = response.url if response.url.startswith("http") else seed
+        if not _trusted_domain(urlparse(final_url).netloc, trusted_domains):
+            bundle.warnings.append(f"Skipped source outside the trusted-domain list: {final_url}")
+            continue
         title, excerpt = _extract_html(response, max_chars, topic.keywords)
         if len(excerpt) < 150:
             bundle.warnings.append(f"Seed source had too little extractable text: {seed}")
@@ -253,7 +267,7 @@ def gather_research(topic: Any, config: dict[str, Any]) -> ResearchBundle:
         bundle.sources.append(
             ResearchSource(
                 title=title or urlparse(seed).netloc,
-                url=response.url if response.url.startswith("http") else seed,
+                url=final_url,
                 excerpt=excerpt,
                 kind="official-docs",
             )
