@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "rotation_counter": 14,
+  "rotation_counter": 15,
   "entries": [
     {
       "date": "2026-12-13",
@@ -360,7 +360,32 @@
       "provider": "groq",
       "model": "openai/gpt-oss-120b",
       "created_at": "2026-12-16T15:42:31Z"
+    },
+    {
+      "date": "2026-12-17",
+      "title": "How do you design storage tiering and lifecycle policies for cloud workloads?",
+      "slug": "design-storage-tiering-lifecycle-policies",
+      "topic_key": "storage-tiering-and-lifecycle-policies",
+      "category": "cloud-computing",
+      "tags": [
+        "Storage Tiering",
+        "Lifecycle Policies",
+        "Cloud Architecture",
+        "Cost Management"
+      ],
+      "keywords": [
+        "storage",
+        "tiering",
+        "lifecycle",
+        "policies",
+        "cloud computing"
+      ],
+      "word_count": 392,
+      "status": "published",
+      "provider": "groq",
+      "model": "openai/gpt-oss-120b",
+      "created_at": "2026-12-17T13:01:56Z"
     }
   ],
-  "updated_at": "2026-12-16T15:42:31Z"
+  "updated_at": "2026-12-17T13:01:56Z"
 }
