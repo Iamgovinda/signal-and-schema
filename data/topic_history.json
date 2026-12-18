@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "rotation_counter": 15,
+  "rotation_counter": 16,
   "entries": [
     {
       "date": "2026-12-13",
@@ -385,7 +385,33 @@
       "provider": "groq",
       "model": "openai/gpt-oss-120b",
       "created_at": "2026-12-17T13:01:56Z"
+    },
+    {
+      "date": "2026-12-18",
+      "title": "How do you cache dependencies in CI/CD pipelines without breaking reproducibility?",
+      "slug": "cache-dependencies-reproducible-ci",
+      "topic_key": "caching-dependencies-without-breaking-reproducibility",
+      "category": "devops-cicd",
+      "tags": [
+        "Caching",
+        "CI/CD",
+        "Reproducibility",
+        "GitHub Actions"
+      ],
+      "keywords": [
+        "caching",
+        "dependencies",
+        "without",
+        "breaking",
+        "reproducibility",
+        "devops & ci/cd"
+      ],
+      "word_count": 283,
+      "status": "published",
+      "provider": "groq",
+      "model": "openai/gpt-oss-120b",
+      "created_at": "2026-12-18T12:44:31Z"
     }
   ],
-  "updated_at": "2026-12-17T13:01:56Z"
+  "updated_at": "2026-12-18T12:44:31Z"
 }
