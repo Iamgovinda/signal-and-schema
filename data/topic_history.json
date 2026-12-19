@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "rotation_counter": 16,
+  "rotation_counter": 17,
   "entries": [
     {
       "date": "2026-12-13",
@@ -411,7 +411,32 @@
       "provider": "groq",
       "model": "openai/gpt-oss-120b",
       "created_at": "2026-12-18T12:44:31Z"
+    },
+    {
+      "date": "2026-12-19",
+      "title": "How do you recover from a data migration that went sideways?",
+      "slug": "recover-from-data-migration-sideways",
+      "topic_key": "notes-from-a-migration-that-went-sideways",
+      "category": "learning-journey",
+      "tags": [
+        "Data Migration",
+        "Incident Recovery",
+        "Learning",
+        "Engineering"
+      ],
+      "keywords": [
+        "notes",
+        "migration",
+        "went",
+        "sideways",
+        "learning journey"
+      ],
+      "word_count": 329,
+      "status": "published",
+      "provider": "groq",
+      "model": "openai/gpt-oss-120b",
+      "created_at": "2026-12-19T12:03:51Z"
     }
   ],
-  "updated_at": "2026-12-18T12:44:31Z"
+  "updated_at": "2026-12-19T12:03:51Z"
 }
