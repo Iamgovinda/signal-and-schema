@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "rotation_counter": 18,
+  "rotation_counter": 19,
   "entries": [
     {
       "date": "2026-12-13",
@@ -463,7 +463,33 @@
       "provider": "openrouter",
       "model": "openrouter/free",
       "created_at": "2026-12-20T12:15:59Z"
+    },
+    {
+      "date": "2026-12-21",
+      "title": "How do you choose between dataclasses and Pydantic for pipeline configuration?",
+      "slug": "choose-dataclasses-pydantic-pipeline-config",
+      "topic_key": "dataclasses-versus-pydantic-for-pipeline-configuration",
+      "category": "python",
+      "tags": [
+        "Dataclasses",
+        "Pydantic",
+        "Configuration",
+        "Python"
+      ],
+      "keywords": [
+        "dataclasses",
+        "versus",
+        "pydantic",
+        "pipeline",
+        "configuration",
+        "python programming"
+      ],
+      "word_count": 289,
+      "status": "published",
+      "provider": "groq",
+      "model": "openai/gpt-oss-120b",
+      "created_at": "2026-12-21T15:17:41Z"
     }
   ],
-  "updated_at": "2026-12-20T12:15:59Z"
+  "updated_at": "2026-12-21T15:17:41Z"
 }
