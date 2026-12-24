@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "rotation_counter": 21,
+  "rotation_counter": 22,
   "entries": [
     {
       "date": "2026-12-13",
@@ -540,7 +540,33 @@
       "provider": "groq",
       "model": "openai/gpt-oss-120b",
       "created_at": "2026-12-23T13:47:28Z"
+    },
+    {
+      "date": "2026-12-24",
+      "title": "How do you optimize Azure Data Factory copy activity performance for large datasets?",
+      "slug": "optimize-azure-data-factory-copy-activity-performance",
+      "topic_key": "tuning-azure-data-factory-copy-activity-performance",
+      "category": "azure-data-engineering",
+      "tags": [
+        "Azure Data Factory",
+        "Data Engineering",
+        "ETL",
+        "Cloud Computing"
+      ],
+      "keywords": [
+        "tuning",
+        "azure",
+        "data",
+        "factory",
+        "copy",
+        "activity"
+      ],
+      "word_count": 195,
+      "status": "published",
+      "provider": "gemini",
+      "model": "gemini-3.5-flash-lite",
+      "created_at": "2026-12-24T13:51:31Z"
     }
   ],
-  "updated_at": "2026-12-23T13:47:28Z"
+  "updated_at": "2026-12-24T13:51:31Z"
 }
