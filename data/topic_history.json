@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "rotation_counter": 22,
+  "rotation_counter": 23,
   "entries": [
     {
       "date": "2026-12-13",
@@ -566,7 +566,34 @@
       "provider": "gemini",
       "model": "gemini-3.5-flash-lite",
       "created_at": "2026-12-24T13:51:31Z"
+    },
+    {
+      "date": "2026-12-25",
+      "title": "How do you choose between liquid clustering and traditional partitioning in Azure Databricks?",
+      "slug": "choose-liquid-clustering-vs-traditional-partitioning",
+      "topic_key": "liquid-clustering-versus-traditional-partitioning",
+      "category": "databricks",
+      "tags": [
+        "Databricks",
+        "Delta Lake",
+        "Partitioning",
+        "Clustering",
+        "Performance"
+      ],
+      "keywords": [
+        "liquid",
+        "clustering",
+        "versus",
+        "traditional",
+        "partitioning",
+        "azure databricks"
+      ],
+      "word_count": 335,
+      "status": "published",
+      "provider": "groq",
+      "model": "openai/gpt-oss-120b",
+      "created_at": "2026-12-25T13:45:00Z"
     }
   ],
-  "updated_at": "2026-12-24T13:51:31Z"
+  "updated_at": "2026-12-25T13:45:00Z"
 }
