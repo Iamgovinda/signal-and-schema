@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "rotation_counter": 23,
+  "rotation_counter": 24,
   "entries": [
     {
       "date": "2026-12-13",
@@ -593,7 +593,31 @@
       "provider": "groq",
       "model": "openai/gpt-oss-120b",
       "created_at": "2026-12-25T13:45:00Z"
+    },
+    {
+      "date": "2026-12-26",
+      "title": "How do you decide when to use clustering keys in Snowflake?",
+      "slug": "how-to-use-cluster-keys-snowflake",
+      "topic_key": "clustering-keys-in-practice",
+      "category": "snowflake",
+      "tags": [
+        "Snowflake",
+        "Clustering Keys",
+        "Performance",
+        "Data Modeling"
+      ],
+      "keywords": [
+        "clustering",
+        "keys",
+        "practice",
+        "snowflake"
+      ],
+      "word_count": 365,
+      "status": "published",
+      "provider": "groq",
+      "model": "openai/gpt-oss-120b",
+      "created_at": "2026-12-26T13:00:40Z"
     }
   ],
-  "updated_at": "2026-12-25T13:45:00Z"
+  "updated_at": "2026-12-26T13:00:40Z"
 }
