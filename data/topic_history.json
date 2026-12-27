@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "rotation_counter": 24,
+  "rotation_counter": 25,
   "entries": [
     {
       "date": "2026-12-13",
@@ -617,7 +617,33 @@
       "provider": "groq",
       "model": "openai/gpt-oss-120b",
       "created_at": "2026-12-26T13:00:40Z"
+    },
+    {
+      "date": "2026-12-27",
+      "title": "How do you decide between a star schema and a wide table for analytical workloads?",
+      "slug": "choose-star-schema-vs-wide-table",
+      "topic_key": "star-schemas-versus-wide-tables",
+      "category": "data-warehousing",
+      "tags": [
+        "Star Schema",
+        "Wide Table",
+        "Data Modeling",
+        "Analytics"
+      ],
+      "keywords": [
+        "star",
+        "schemas",
+        "versus",
+        "wide",
+        "tables",
+        "data warehousing & data modeling"
+      ],
+      "word_count": 358,
+      "status": "published",
+      "provider": "groq",
+      "model": "openai/gpt-oss-120b",
+      "created_at": "2026-12-27T13:14:59Z"
     }
   ],
-  "updated_at": "2026-12-26T13:00:40Z"
+  "updated_at": "2026-12-27T13:14:59Z"
 }
