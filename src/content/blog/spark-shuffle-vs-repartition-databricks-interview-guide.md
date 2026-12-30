@@ -25,7 +25,7 @@ A partition is a logical chunk of a Spark dataset. Spark can process different p
 
 Imagine dividing 100 million claim records into 10 partitions. If the records are evenly distributed, each partition contains around 10 million records.
 
-![A dataset split into ten partitions for parallel processing](/signal-and-schema/images/spark-partitions.svg)
+![A dataset split into ten partitions for parallel processing](/images/spark-partitions.svg)
 
 Spark schedules tasks to process partitions. A task processes one partition at a time. Executors run tasks using their available CPU cores.
 
@@ -45,7 +45,7 @@ The same pharmacy may have records in many different partitions. To calculate a 
 
 That redistribution is called a **shuffle**.
 
-![Records moving between Spark partitions so matching keys are grouped](/signal-and-schema/images/spark-shuffle.svg)
+![Records moving between Spark partitions so matching keys are grouped](/images/spark-shuffle.svg)
 
 A shuffle can involve:
 
