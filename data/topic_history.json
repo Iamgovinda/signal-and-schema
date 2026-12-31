@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "rotation_counter": 27,
+  "rotation_counter": 28,
   "entries": [
     {
       "date": "2026-12-13",
@@ -694,7 +694,32 @@
       "provider": "openrouter",
       "model": "openrouter/free",
       "created_at": "2026-12-29T15:00:02Z"
+    },
+    {
+      "date": "2026-12-31",
+      "title": "How do you build a small prompt evaluation harness for structured model outputs?",
+      "slug": "build-prompt-evaluation-harness-structured-outputs",
+      "topic_key": "building-a-small-prompt-evaluation-harness",
+      "category": "ai-llms",
+      "tags": [
+        "AI & LLMs",
+        "Python Programming",
+        "Software Engineering"
+      ],
+      "keywords": [
+        "building",
+        "small",
+        "prompt",
+        "evaluation",
+        "harness",
+        "ai & llms"
+      ],
+      "word_count": 294,
+      "status": "published",
+      "provider": "gemini",
+      "model": "gemini-3.5-flash-lite",
+      "created_at": "2026-12-31T14:30:23Z"
     }
   ],
-  "updated_at": "2026-12-29T15:00:02Z"
+  "updated_at": "2026-12-31T14:30:23Z"
 }
