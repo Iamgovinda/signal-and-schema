@@ -1,6 +1,7 @@
 ---
-title: Designing a Reliable CDC Pipeline from Database to Analytics
-description: A practical system-design walkthrough for capturing database changes, handling retries and deletes, and serving trustworthy analytics at scale.
+title: "Reliable CDC Pipeline Design: Database to Analytics"
+description: "Design a reliable CDC pipeline with change capture, ordering, retries, deletes, deduplication, and a trusted analytics layer."
+
 pubDate: 2027-01-01
 publishedAt: '2027-01-01T10:00:00+05:45'
 category: Data Engineering
