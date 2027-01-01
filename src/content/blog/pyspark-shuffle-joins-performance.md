@@ -1,6 +1,7 @@
 ---
-title: "Why Your PySpark Joins Get Slower Every Month (and How to Fix the Shuffle)"
-description: "A practical guide to diagnosing and taming shuffle costs in PySpark: partition sizing, adaptive query execution, skew, and broadcast joins with real examples."
+title: "PySpark Join Performance: Fix Shuffle and Data Skew"
+description: "Troubleshoot slow PySpark joins by tuning shuffle partitions, using AQE, handling skewed keys, and choosing broadcast joins."
+
 pubDate: 2026-12-12
 category: "Apache Spark & PySpark"
 tags: ["PySpark", "Performance", "Shuffle", "Data Engineering"]
