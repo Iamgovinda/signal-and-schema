@@ -542,3 +542,37 @@ main button[data-suggest] { cursor: pointer; }
 .about-hero h1 { max-width: 12ch; }
 .page-masthead { background: linear-gradient(180deg, var(--surface) 0%, var(--canvas) 100%); }
 .page-masthead .container-page { position: relative; }
+
+
+/* Responsive profile portrait: larger on small screens, balanced with the hero on desktop. */
+.home-hero .profile-visual {
+  width: min(100%, 22rem);
+  justify-self: center;
+}
+.home-hero .profile-portrait {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 4 / 5;
+  object-fit: cover;
+  object-position: 50% 38%;
+}
+@media (min-width: 1024px) {
+  .home-hero .profile-visual {
+    width: min(100%, 27rem);
+    justify-self: end;
+  }
+  .home-hero .profile-portrait {
+    aspect-ratio: 4 / 5;
+    object-position: 50% 40%;
+  }
+}
+@media (max-width: 480px) {
+  .home-hero .profile-visual {
+    width: min(100%, 22rem);
+  }
+  .home-hero .profile-portrait {
+    aspect-ratio: 4 / 4.8;
+    object-position: 50% 36%;
+  }
+}
