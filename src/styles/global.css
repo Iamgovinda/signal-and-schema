@@ -437,6 +437,13 @@
    Editorial typography, quieter surfaces, and stronger page rhythm.
 ------------------------------------------------------------------- */
 :root {
+  --hero-bg: #f0eee8;
+  --hero-ink: #171b22;
+  --hero-muted: #56616c;
+  --hero-grid: rgb(23 27 34 / .08);
+  --hero-border: #d4d2ca;
+  --hero-button-bg: #d45b2a;
+  --hero-button-ink: #fffaf7;
   --canvas: #f7f6f2;
   --surface: #ffffff;
   --surface-2: #eeede7;
@@ -452,6 +459,13 @@
   --shadow: 0 18px 48px -30px rgb(20 27 34 / .32);
 }
 .dark {
+  --hero-bg: #111820;
+  --hero-ink: #f5f3ee;
+  --hero-muted: #b9c1c8;
+  --hero-grid: rgb(255 255 255 / .07);
+  --hero-border: #29333c;
+  --hero-button-bg: #f17a48;
+  --hero-button-ink: #1c120d;
   --canvas: #101419;
   --surface: #171d24;
   --surface-2: #202831;
@@ -487,31 +501,32 @@ footer { margin-top: 5rem; }
   position: relative;
   isolation: isolate;
   overflow: hidden;
-  border-color: #29333c;
-  background: #111820;
-  color: #f5f3ee;
+  border-color: var(--hero-border);
+  background: var(--hero-bg);
+  color: var(--hero-ink);
+  transition: background-color .2s ease, color .2s ease, border-color .2s ease;
 }
 .home-hero::before {
   content: "";
   position: absolute;
   inset: 0;
   z-index: -1;
-  opacity: .25;
-  background-image: linear-gradient(rgb(255 255 255 / .07) 1px, transparent 1px), linear-gradient(90deg, rgb(255 255 255 / .07) 1px, transparent 1px);
+  opacity: .8;
+  background-image: linear-gradient(var(--hero-grid) 1px, transparent 1px), linear-gradient(90deg, var(--hero-grid) 1px, transparent 1px);
   background-size: 48px 48px;
   mask-image: linear-gradient(110deg, #000, transparent 78%);
 }
-.home-hero .eyebrow { color: #ff9a6c; }
-.home-hero h1 { color: #f7f5ef; max-width: 12ch; }
-.home-hero p { color: #b9c1c8; }
-.home-hero strong { color: #fff; }
-.home-hero .btn-primary { background: #f17a48; border-color: #f17a48; color: #1c120d; }
-.home-hero .btn-primary:hover { background: #fff; border-color: #fff; color: #111820; }
-.home-hero .btn-ghost { color: #f5f3ee; border-color: #53606b; }
-.home-hero .btn-ghost:hover { background: #26323d; border-color: #8a98a4; }
+.home-hero .eyebrow { color: var(--accent); }
+.home-hero h1 { color: var(--hero-ink); max-width: 12ch; }
+.home-hero p { color: var(--hero-muted); }
+.home-hero strong { color: var(--hero-ink); }
+.home-hero .btn-primary { background: var(--hero-button-bg); border-color: var(--hero-button-bg); color: var(--hero-button-ink); }
+.home-hero .btn-primary:hover { background: var(--hero-ink); border-color: var(--hero-ink); color: var(--hero-bg); }
+.home-hero .btn-ghost { color: var(--hero-ink); border-color: var(--line-strong); }
+.home-hero .btn-ghost:hover { background: var(--surface-2); border-color: var(--line-strong); }
 .home-hero img { border: 1px solid #4b5964; border-radius: .5rem; box-shadow: 0 24px 60px -32px #000; }
-.home-hero .text-muted { color: #aeb8c0; }
-.home-hero .border-line { border-color: #3a4650; }
+.home-hero .text-muted { color: var(--hero-muted); }
+.home-hero .border-line { border-color: var(--hero-border); }
 @media (max-width: 767px) {
   .home-hero::before { background-size: 32px 32px; }
   .home-hero h1 { max-width: 10ch; }
@@ -575,4 +590,25 @@ main button[data-suggest] { cursor: pointer; }
     aspect-ratio: 4 / 4.8;
     object-position: 50% 36%;
   }
+}
+
+
+/* Mobile navigation is a fixed overlay, never part of the page flow. */
+@media (max-width: 767px) {
+  #mobile-menu {
+    position: fixed;
+    z-index: 60;
+    top: 4.25rem;
+    inset-inline: 0;
+    max-height: calc(100dvh - 4.25rem);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    background: var(--canvas);
+    color: var(--ink);
+    border-top: 1px solid var(--line);
+    border-bottom: 1px solid var(--line);
+    box-shadow: 0 18px 36px rgb(0 0 0 / .18);
+  }
+  #mobile-menu nav { padding-top: .75rem; padding-bottom: 1rem; }
+  #mobile-menu .mobile-menu-link { min-height: 3.25rem; display: flex; align-items: center; }
 }
