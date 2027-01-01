@@ -22,7 +22,7 @@ const relatedTags = [...tags.entries()].filter(([s]) => s !== slug).slice(0, 12)
   title={`#${label}`}
   description={`Articles tagged “${label}” on Signal & Schema.`}
 >
-  <section class="border-b border-line">
+  <section class="page-masthead border-b border-line">
     <div class="container-page py-14 md:py-20">
       <nav class="flex items-center gap-2 text-[0.72rem] text-muted" aria-label="Breadcrumb">
         <a href={withBase('/tags/')} class="hover:text-accent">Tags</a>
