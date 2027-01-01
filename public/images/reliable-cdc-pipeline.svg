@@ -1,0 +1,48 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 430" role="img" aria-labelledby="title desc">
+<title id="title">Reliable CDC data pipeline</title>
+<desc id="desc">Database changes flow through CDC ingestion, a durable event log, stream processing, a lakehouse, and analytics.</desc>
+<defs>
+  <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#07172d"/><stop offset="1" stop-color="#10133c"/></linearGradient>
+  <linearGradient id="cyan" x1="0" x2="1"><stop stop-color="#22d3ee"/><stop offset="1" stop-color="#60a5fa"/></linearGradient>
+  <filter id="glow"><feGaussianBlur stdDeviation="5" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+  <style>
+    .node{fill:#10294a;stroke:#2563a6;stroke-width:2}.label{fill:#f3f7ff;font:600 17px system-ui,sans-serif}.sub{fill:#a9c5e8;font:13px system-ui,sans-serif}.wire{fill:none;stroke:#477bb8;stroke-width:3;stroke-dasharray:7 9}.packet{fill:#67e8f9;filter:url(#glow);animation:travel 4.8s linear infinite}.packet.p2{animation-delay:1.2s}.packet.p3{animation-delay:2.4s}.pulse{transform-box:fill-box;transform-origin:center;animation:pulse 2.4s ease-in-out infinite}.pulse.p2{animation-delay:.8s}.pulse.p3{animation-delay:1.6s}
+    @keyframes travel{0%{transform:translateX(0);opacity:0}8%{opacity:1}90%{opacity:1}100%{transform:translateX(720px);opacity:0}}
+    @keyframes pulse{0%,100%{opacity:.55;transform:scale(.96)}50%{opacity:1;transform:scale(1.04)}}
+    @media(prefers-reduced-motion:reduce){.packet,.pulse{animation:none}.packet{opacity:1;transform:translateX(280px)}}
+  </style>
+</defs>
+<rect width="1000" height="430" rx="24" fill="url(#bg)"/>
+<text x="50" y="55" fill="#f8fbff" font-size="27" font-weight="700" font-family="system-ui,sans-serif">A reliable CDC pipeline</text>
+<text x="50" y="82" fill="#9eb9dd" font-size="15" font-family="system-ui,sans-serif">Capture changes once. Process safely. Make trusted data available.</text>
+<path class="wire" d="M155 205H845"/>
+<g class="pulse">
+  <rect class="node" x="42" y="145" width="145" height="120" rx="16"/>
+  <ellipse cx="114" cy="177" rx="28" ry="10" fill="#38bdf8"/><path d="M86 177v34c0 14 56 14 56 0v-34M86 194c0 14 56 14 56 0" fill="none" stroke="#7dd3fc" stroke-width="4"/>
+  <text class="label" x="114" y="238" text-anchor="middle">Source DB</text><text class="sub" x="114" y="257" text-anchor="middle">OLTP changes</text>
+</g>
+<g class="pulse p2">
+  <rect class="node" x="244" y="145" width="145" height="120" rx="16"/>
+  <path d="M278 178h77M278 192h77M278 206h77" stroke="#67e8f9" stroke-width="5" stroke-linecap="round"/>
+  <text class="label" x="316" y="238" text-anchor="middle">CDC</text><text class="sub" x="316" y="257" text-anchor="middle">Capture + offsets</text>
+</g>
+<g class="pulse p3">
+  <rect class="node" x="446" y="145" width="145" height="120" rx="16"/>
+  <path d="M478 177h81M478 192h81M478 207h81" stroke="#a78bfa" stroke-width="5" stroke-linecap="round"/><circle cx="486" cy="177" r="5" fill="#e9d5ff"/>
+  <text class="label" x="518" y="238" text-anchor="middle">Event log</text><text class="sub" x="518" y="257" text-anchor="middle">Replay + buffer</text>
+</g>
+<g class="pulse">
+  <rect class="node" x="648" y="145" width="145" height="120" rx="16"/>
+  <path d="M680 177h80v34h-80zM692 165h56v12h-56z" fill="none" stroke="#67e8f9" stroke-width="4"/><path d="M694 188h52M694 199h36" stroke="#67e8f9" stroke-width="3"/>
+  <text class="label" x="720" y="238" text-anchor="middle">Lakehouse</text><text class="sub" x="720" y="257" text-anchor="middle">Raw → curated</text>
+</g>
+<g class="pulse p2">
+  <rect class="node" x="850" y="145" width="108" height="120" rx="16"/>
+  <path d="M875 211v-18h13v18M896 211v-35h13v35M917 211v-25h13v25" fill="#a78bfa"/>
+  <text class="label" x="904" y="238" text-anchor="middle">BI</text><text class="sub" x="904" y="257" text-anchor="middle">Insights</text>
+</g>
+<circle class="packet" cx="155" cy="205" r="6"/><circle class="packet p2" cx="155" cy="205" r="6"/><circle class="packet p3" cx="155" cy="205" r="6"/>
+<path d="M114 300v35h790v-35" stroke="#315d91" stroke-width="2" stroke-dasharray="5 7" fill="none"/>
+<text x="509" y="365" fill="#c5d8f4" font-size="15" text-anchor="middle" font-family="system-ui,sans-serif">Idempotent writes • Schema evolution • Replayable events • Observable jobs</text>
+<text x="509" y="397" fill="#67e8f9" font-size="13" text-anchor="middle" font-family="system-ui,sans-serif">Gobinda Jamakatel · Data Engineering System Design</text>
+</svg>
