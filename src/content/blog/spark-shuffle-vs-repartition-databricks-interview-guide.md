@@ -1,6 +1,7 @@
 ---
-title: "Spark Shuffle vs Repartition: How to Balance Data Movement and Parallelism"
-description: A practical, interview-ready guide to Spark partitions, shuffling, repartition, coalesce, AQE, data skew, and how to optimize Databricks jobs with real examples.
+title: "Spark Shuffle vs Repartition in Databricks"
+description: "Compare Spark shuffle, repartition, and coalesce, with practical guidance on AQE, data skew, and Databricks job performance."
+
 pubDate: 2026-12-30
 publishedAt: '2026-12-30T15:20:00+05:45'
 category: spark-pyspark
