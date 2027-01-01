@@ -33,7 +33,11 @@
     "timeout_seconds": 180,
     "max_retries": 0,
     "retry_base_seconds": 5,
-    "fallback_providers": ["groq", "openrouter", "cloudflare"],
+    "fallback_providers": [
+      "groq",
+      "openrouter",
+      "cloudflare"
+    ],
     "groq": {
       "model": "openai/gpt-oss-120b"
     },
@@ -101,56 +105,31 @@
     "min_description_chars": 60,
     "categories": [
       {
-        "slug": "data-engineering",
-        "name": "Data Engineering",
+        "slug": "databricks",
+        "name": "Azure Databricks",
         "requires_code": true,
         "sources": [
-          "https://docs.getdbt.com/docs/introduction",
-          "https://airflow.apache.org/docs/apache-airflow/stable/best-practices.html"
+          "https://docs.databricks.com/en/",
+          "https://docs.databricks.com/en/lakehouse-architecture/",
+          "https://docs.databricks.com/en/delta/",
+          "https://docs.databricks.com/en/structured-streaming/"
         ],
         "ideas": [
-          "Designing idempotent batch ingestion with a landing zone",
-          "Data contracts between producers and consumers",
-          "Handling late-arriving data in batch pipelines",
-          "A pragmatic data quality gate before the warehouse",
-          "Cost-aware partitioning for cloud object storage",
-          "Schema evolution strategies for Parquet and Delta Lake",
-          "How do you make a distributed data pipeline idempotent?",
-          "How do you handle late data in a distributed pipeline without duplicate outputs?"
-        ]
-      },
-      {
-        "slug": "python",
-        "name": "Python Programming",
-        "requires_code": true,
-        "sources": [
-          "https://docs.python.org/3/tutorial/",
-          "https://docs.python.org/3/library/typing.html"
-        ],
-        "ideas": [
-          "Type hints that pay for themselves in data code",
-          "Structuring a Python data project for testability",
-          "Context managers for database connections",
-          "Concurrent API ingestion with asyncio and semaphores",
-          "Packaging internal data libraries with pyproject.toml",
-          "Dataclasses versus Pydantic for pipeline configuration"
-        ]
-      },
-      {
-        "slug": "sql-databases",
-        "name": "SQL & Database Engineering",
-        "requires_code": true,
-        "sources": [
-          "https://www.postgresql.org/docs/current/",
-          "https://www.postgresql.org/docs/current/using-explain.html"
-        ],
-        "ideas": [
-          "Reading PostgreSQL EXPLAIN ANALYZE without guessing",
-          "Index design for analytical queries",
-          "Gaps and islands with window functions",
-          "MERGE and upsert patterns across warehouses",
-          "Why NULL breaks constraints and joins",
-          "Materialized views versus tables for reporting"
+          "How would you design a production-grade lakehouse platform on Azure Databricks?",
+          "How would you design a reliable CDC pipeline in Databricks from source ingestion to curated Delta tables?",
+          "A Databricks pipeline succeeds on retry but creates duplicate records: how would you make it idempotent?",
+          "How would you design a multi-layer bronze silver gold architecture for a high-volume data platform?",
+          "A nightly Databricks job misses its SLA as data volume grows: how would you investigate and redesign it?",
+          "How would you design Unity Catalog governance for multiple teams and environments?",
+          "How would you design a fault-tolerant Databricks streaming architecture with checkpoint recovery?",
+          "A Delta table has slow merge operations: how would you diagnose and improve it?",
+          "How would you design a cost-aware Databricks compute strategy for batch and interactive workloads?",
+          "How would you handle schema drift and malformed records in a production Auto Loader pipeline?",
+          "How would you design orchestration and dependency management for a large Databricks workflow?",
+          "A production pipeline has intermittent data-quality failures: how would you isolate, quarantine, and recover bad data?",
+          "How would you design monitoring and alerting for critical Databricks pipelines?",
+          "When would you choose liquid clustering, partitioning, or data skipping for a Delta table?",
+          "How would you migrate a legacy ETL workload to Databricks without disrupting downstream reporting?"
         ]
       },
       {
@@ -158,236 +137,27 @@
         "name": "Apache Spark & PySpark",
         "requires_code": true,
         "sources": [
+          "https://spark.apache.org/docs/latest/",
           "https://spark.apache.org/docs/latest/sql-performance-tuning.html",
-          "https://spark.apache.org/docs/latest/rdd-programming-guide.html"
+          "https://spark.apache.org/docs/latest/streaming/index.html",
+          "https://docs.delta.io/latest/index.html"
         ],
         "ideas": [
-          "Shuffle tuning and skew handling in PySpark joins",
-          "Broadcast joins and when they backfire",
-          "Partitioning strategies for Delta tables",
-          "Unit testing PySpark transformations",
-          "Structured Streaming checkpoints explained",
-          "Adaptive Query Execution in practice"
-        ]
-      },
-      {
-        "slug": "azure-data-engineering",
-        "name": "Azure Data Engineering",
-        "requires_code": true,
-        "sources": [
-          "https://learn.microsoft.com/en-us/azure/data-factory/",
-          "https://learn.microsoft.com/en-us/azure/synapse-analytics/"
-        ],
-        "ideas": [
-          "Tuning Azure Data Factory copy activity performance",
-          "Parameterized pipelines versus dynamic content",
-          "Synapse dedicated SQL pools versus serverless",
-          "Managed identity across Data Factory and storage",
-          "Incremental loads with watermark columns in Data Factory"
-        ]
-      },
-      {
-        "slug": "databricks",
-        "name": "Azure Databricks",
-        "requires_code": true,
-        "sources": [
-          "https://docs.databricks.com/aws/en/",
-          "https://docs.delta.io/latest/index.html",
-          "https://docs.databricks.com/aws/en/machine-learning/"
-        ],
-        "ideas": [
-          "Designing a Unity Catalog governance model",
-          "Delta Lake time travel and retention trade-offs",
-          "Cluster policies and cost control",
-          "Databricks Workflows versus notebooks in production",
-          "Liquid clustering versus traditional partitioning",
-          "How would you build a production ML data pipeline in Databricks?",
-          "How do you make a Databricks pipeline reliable when tasks are retried?"
-        ]
-      },
-      {
-        "slug": "snowflake",
-        "name": "Snowflake",
-        "requires_code": true,
-        "sources": [
-          "https://docs.snowflake.com/en/user-guide/warehouses-overview",
-          "https://docs.snowflake.com/en/user-guide/tables-clustering-keys"
-        ],
-        "ideas": [
-          "Warehouse sizing and cost control in Snowflake",
-          "Clustering keys in practice",
-          "Streams and tasks for change data capture",
-          "Snowpipe ingestion patterns",
-          "Profiling slow queries with Query History"
-        ]
-      },
-      {
-        "slug": "data-warehousing",
-        "name": "Data Warehousing & Data Modeling",
-        "requires_code": true,
-        "sources": [
-          "https://en.wikipedia.org/wiki/Data_warehouse",
-          "https://docs.getdbt.com/docs/build/incremental-models"
-        ],
-        "ideas": [
-          "Slowly changing dimensions type 2 without pain",
-          "Star schemas versus wide tables",
-          "When a data vault actually helps",
-          "Handling late-arriving dimensions",
-          "Designing conformed dimensions across domains"
-        ]
-      },
-      {
-        "slug": "airflow",
-        "name": "Apache Airflow",
-        "requires_code": true,
-        "sources": [
-          "https://airflow.apache.org/docs/apache-airflow/stable/best-practices.html",
-          "https://airflow.apache.org/docs/apache-airflow/stable/core-concepts/dags.html"
-        ],
-        "ideas": [
-          "Idempotent DAG design for safe reruns",
-          "Backfills without duplicate rows",
-          "TaskFlow API patterns that scale",
-          "Dynamic task mapping for variable workloads",
-          "SLA alerts and on-call sanity",
-          "Testing DAGs in continuous integration"
-        ]
-      },
-      {
-        "slug": "dbt",
-        "name": "dbt",
-        "requires_code": true,
-        "sources": [
-          "https://docs.getdbt.com/docs/build/incremental-models",
-          "https://docs.getdbt.com/docs/build/data-tests"
-        ],
-        "ideas": [
-          "Incremental model strategies and pitfalls",
-          "A testing strategy beyond not_null",
-          "Model contracts and exposures",
-          "Snapshots for slowly changing dimensions",
-          "Project structure for hundreds of models",
-          "Orchestrating dbt with Airflow"
-        ]
-      },
-      {
-        "slug": "ai-llms",
-        "name": "AI & LLMs",
-        "requires_code": true,
-        "sources": [
-          "https://ai.google.dev/gemini-api/docs",
-          "https://platform.openai.com/docs/guides/structured-outputs"
-        ],
-        "ideas": [
-          "Making structured output reliable in production",
-          "Building a small prompt evaluation harness",
-          "Budgeting context windows for long documents",
-          "Function calling patterns that fail gracefully",
-          "Controlling token cost in user-facing features",
-          "Guardrails for LLM features with real users"
-        ]
-      },
-      {
-        "slug": "rag-vector-databases",
-        "name": "RAG & Vector Databases",
-        "requires_code": true,
-        "sources": [
-          "https://arxiv.org/abs/2005.11401",
-          "https://platform.openai.com/docs/guides/embeddings"
-        ],
-        "ideas": [
-          "Chunking strategies that survive real documentation",
-          "Hybrid search with BM25 and vector retrieval",
-          "Evaluating retrieval quality before tuning prompts",
-          "Metadata filtering in vector stores",
-          "When reranking is worth the latency",
-          "Vector index types explained with trade-offs"
-        ]
-      },
-      {
-        "slug": "software-engineering",
-        "name": "Software Engineering",
-        "requires_code": true,
-        "sources": [
-          "https://martinfowler.com/articles/",
-          "https://12factor.net/"
-        ],
-        "ideas": [
-          "Designing APIs you can actually change",
-          "A testing pyramid for data code",
-          "Refactoring legacy ETL safely",
-          "A code review checklist for data pull requests",
-          "Feature flags for data pipelines",
-          "Error handling and retry design"
-        ]
-      },
-      {
-        "slug": "system-design",
-        "name": "System Design",
-        "requires_code": false,
-        "sources": [
-          "https://martin.kleppmann.com/",
-          "https://aws.amazon.com/builders-library/"
-        ],
-        "ideas": [
-          "Designing an ingestion service for unpredictable sources",
-          "Consistency choices for reporting systems",
-          "Queues versus streams for pipeline handoffs",
-          "Caching layers and invalidation in analytics",
-          "Backpressure in data pipelines",
-          "Designing multi-tenant analytics",
-          "How would you design a fault-tolerant distributed data pipeline?",
-          "How do you handle backpressure in a distributed data pipeline?",
-          "How do you choose between a queue and a stream for a data pipeline?"
-        ]
-      },
-      {
-        "slug": "cloud-computing",
-        "name": "Cloud Computing",
-        "requires_code": false,
-        "sources": [
-          "https://learn.microsoft.com/en-us/azure/architecture/guide/",
-          "https://cloud.google.com/architecture"
-        ],
-        "ideas": [
-          "Landing zone basics for a data platform",
-          "Least privilege for pipeline identities",
-          "Storage tiering and lifecycle policies",
-          "Private networking for managed data services",
-          "The limits of multi-cloud portability"
-        ]
-      },
-      {
-        "slug": "devops-cicd",
-        "name": "DevOps & CI/CD",
-        "requires_code": true,
-        "sources": [
-          "https://docs.github.com/en/actions",
-          "https://12factor.net/"
-        ],
-        "ideas": [
-          "GitHub Actions for data pipelines",
-          "Building small Docker images for Python jobs",
-          "Blue-green deploys for static sites",
-          "Secrets management in continuous integration",
-          "Observability for batch jobs",
-          "Caching dependencies without breaking reproducibility"
-        ]
-      },
-      {
-        "slug": "learning-journey",
-        "name": "Learning Journey",
-        "requires_code": false,
-        "sources": [
-          "https://en.wikipedia.org/wiki/Learning"
-        ],
-        "ideas": [
-          "What rebuilding a pipeline taught me about design",
-          "A study plan for distributed systems",
-          "Reading query plans as a weekly habit",
-          "Notes from a migration that went sideways",
-          "How I review my own data models"
+          "A PySpark join runs slowly because of data skew: how would you diagnose and fix it?",
+          "How would you investigate a Spark job with excessive shuffle and spill?",
+          "A Spark job is fast on a small sample but fails at production scale: what would you inspect?",
+          "When would you use broadcast joins, and how would you avoid broadcasting a table that is too large?",
+          "How do repartition and coalesce affect Spark execution and output file sizes?",
+          "How would you tune a Spark job with many small files?",
+          "A Structured Streaming query falls behind its input rate: how would you find and remove the bottleneck?",
+          "How do Spark checkpoints and write-ahead logs support recovery in Structured Streaming?",
+          "How would you troubleshoot executor out-of-memory errors in a PySpark pipeline?",
+          "When can caching make a Spark workload slower rather than faster?",
+          "How would you use Adaptive Query Execution to handle skewed joins and changing data sizes?",
+          "How would you design a PySpark transformation to be deterministic and safe to rerun?",
+          "A Spark aggregation creates a few oversized partitions: how would you rebalance the workload?",
+          "How would you compare sort-merge, shuffled-hash, and broadcast-hash joins in a real workload?",
+          "How would you test and validate a complex PySpark transformation before production deployment?"
         ]
       }
     ]
