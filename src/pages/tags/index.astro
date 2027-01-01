@@ -8,13 +8,13 @@ const sorted = [...tags.entries()];
 const max = Math.max(1, ...sorted.map(([, v]) => v.count));
 ---
 
-<BaseLayout title="Tags" description="Every tag used across Signal & Schema articles.">
+<BaseLayout title="Tags" description="Browse the tags used across the articles on this site.">
   <section class="page-masthead border-b border-line">
     <div class="container-page py-14 md:py-20">
       <p class="eyebrow">Index</p>
       <h1 class="mt-3 font-serif text-4xl font-medium tracking-tight text-ink sm:text-5xl">Tags</h1>
       <p class="mt-4 max-w-2xl text-[0.98rem] leading-relaxed text-muted">
-        A flatter way into the archive. Sizes reflect how often a tag appears.
+        Pick a tag to find related articles. The number shows how often it appears.
       </p>
     </div>
   </section>
