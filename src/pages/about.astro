@@ -11,15 +11,15 @@ const categories = new Set(posts.map((p) => p.data.category));
 const principles = [
   {
     title: 'Boring beats brittle',
-    body: 'A pipeline that runs quietly for a year is more valuable than a clever one that needs a babysitter. I optimise for operability before elegance.',
+    body: 'I’d rather have a pipeline that runs reliably and is easy to support than a clever solution that needs constant attention. Simple and dependable is usually a good place to start.',
   },
   {
     title: 'Measure, then move',
-    body: 'Most performance work starts with a wrong assumption. I try to read the plan, the counter, or the profile before changing a line of SQL or Spark code.',
+    body: 'Before changing a slow query or Spark job, I try to understand where the time is going. Looking at the execution plan and metrics is more useful than guessing.',
   },
   {
     title: 'Write it down',
-    body: 'If a decision is not written down, it will be rediscovered in six months by someone with less context. These notes are partly my own memory.',
+    body: 'I write things down because I know I won’t remember every detail later. It also makes it easier for someone else to understand why a decision was made.',
   },
 ];
 
@@ -42,24 +42,19 @@ const stack = [
         <div>
           <p class="eyebrow">About the author</p>
           <h1 class="mt-4 font-serif text-[2.6rem] font-medium leading-[1.05] tracking-tight text-ink sm:text-6xl">
-            I build data systems,<br />
-            then write about<br />
-            <span class="italic text-accent">what broke.</span>
+            I work with data systems<br />
+            and write about<br />
+            <span class="italic text-accent">what I learn.</span>
           </h1>
           <div class="mt-8 max-w-xl space-y-4 text-[1.01rem] leading-relaxed text-muted">
             <p>
-              I'm <strong class="font-medium text-ink">{SITE.author.name}</strong>, a software engineer and data
-              engineer based in {SITE.author.location}. Most of my working life is spent around pipelines,
-              warehouses, and the glue code that holds a data platform together.
+              I'm <strong class="font-medium text-ink">{SITE.author.name}</strong>, a software and data engineer based in {SITE.author.location}. I work on data pipelines, warehouses, and the backend services that connect different parts of a system.
             </p>
             <p>
-              I care about systems that a small team can operate without heroics: clear data contracts, tests that
-              mean something, and documentation written for the person who joins next year. A lot of what I know
-              came from reading other people's post-mortems, so this blog is an attempt to return the favour.
+              I like systems that are easy to understand and maintain. That usually means clear data definitions, useful tests, and documentation that helps the next person pick up the work. I’ve learned a lot from other engineers sharing their experiences, and I’m using this space to share some of mine.
             </p>
             <p>
-              The articles here are practical. Expect query plans, schema trade-offs, configuration that actually
-              ships, and the mistakes I made on the way to the version that worked.
+              I write about things I’ve had to learn or look into: query plans, data modelling, pipeline design, configuration, and the problems that show up when code meets real data.
             </p>
           </div>
 
@@ -127,7 +122,7 @@ const stack = [
     <div class="grid gap-12 lg:grid-cols-[0.8fr_1.2fr]">
       <div>
         <p class="eyebrow">How I work</p>
-        <h2 class="mt-2 font-serif text-3xl font-medium tracking-tight text-ink">Three habits I keep coming back to</h2>
+        <h2 class="mt-2 font-serif text-3xl font-medium tracking-tight text-ink">A few things I try to keep in mind</h2>
       </div>
       <div class="space-y-7">
         {
@@ -150,9 +145,9 @@ const stack = [
       <div class="grid gap-8 md:grid-cols-[0.7fr_1.3fr]">
         <div>
           <p class="eyebrow">Toolbox</p>
-          <h2 class="mt-2 font-serif text-2xl font-medium tracking-tight text-ink">What's usually open on my screen</h2>
+          <h2 class="mt-2 font-serif text-2xl font-medium tracking-tight text-ink">Tools I use regularly</h2>
           <p class="mt-3 text-sm leading-relaxed text-muted">
-            Not an exhaustive CV — just the tools that show up in most of the work and most of the writing.
+            This isn’t a complete list of everything I’ve tried. These are the tools I use most often or write about.
           </p>
         </div>
         <div class="grid gap-6 sm:grid-cols-2">
@@ -177,10 +172,7 @@ const stack = [
         <p class="eyebrow">Colophon</p>
         <h2 class="mt-2 font-serif text-2xl font-medium tracking-tight text-ink">How this site is built</h2>
         <p class="mt-3 text-sm leading-relaxed text-muted">
-          Astro generates a static site, Tailwind handles the styling, and GitHub Pages serves it for free. The
-          daily publishing pipeline is Python + GitHub Actions + a configurable LLM provider. Every generated
-          article passes deterministic validation before it can be committed, and the pipeline is fully open in the
-          repository.
+          The site is built with Astro and Tailwind CSS and hosted on GitHub Pages. A Python script and GitHub Actions handle the article publishing workflow. Some drafts are AI-assisted, then checked before they are published. The source code is available on GitHub.
         </p>
         <ul class="mt-4 space-y-2 text-sm text-muted">
           <li class="flex items-start gap-2"><Icon name="check" size={14} class="mt-1 text-accent" /> No trackers, no ads, no third-party fonts.</li>
@@ -201,14 +193,10 @@ const stack = [
         <p class="eyebrow">A small disclaimer</p>
         <h2 class="mt-2 font-serif text-2xl font-medium tracking-tight text-ink">About the AI-assisted writing</h2>
         <p class="mt-3 text-sm leading-relaxed text-muted">
-          Some articles here begin as AI-drafted content, generated from a researched brief and reviewed against a
-          checklist of technical and structural requirements. I review the output, correct what is wrong, and take
-          responsibility for what gets published. Examples use fictional companies and data unless a public source
-          is cited.
+          I sometimes use AI to help prepare a first draft, especially when an article involves a lot of research. I still review the technical details, check the references, and edit the article before publishing it. AI can make mistakes, so I don’t treat its first response as final. Examples use fictional company names and data unless I clearly cite a public source.
         </p>
         <p class="mt-3 text-sm leading-relaxed text-muted">
-          Nothing confidential — no employer, client, or customer information — appears on this site. If you spot a
-          mistake, please email me and I will correct it with an update note.
+          I don’t publish private information from employers, clients, or customers. If you notice something that looks wrong, send me an email. I’ll check it and update the article if needed.
         </p>
         <a href={`mailto:${SITE.author.email}`} class="mt-4 inline-flex items-center gap-1.5 text-sm font-medium text-accent hover:underline">
           Report a correction <Icon name="arrowRight" size={14} />
