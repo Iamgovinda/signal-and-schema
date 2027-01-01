@@ -3,12 +3,12 @@ import { NAV_LINKS, SITE } from '@/consts';
 import { withBase } from '@/utils/url';
 import Icon from './Icon.astro';
 
-const base = import.meta.env.BASE_URL.replace(/\\/+$/, '');
-const path = Astro.url.pathname.replace(base, '').replace(/\\/+$/, '') || '/';
+const base = import.meta.env.BASE_URL.replace(/\/+$/, '');
+const path = Astro.url.pathname.replace(base, '').replace(/\/+$/, '') || '/';
 
 function isActive(href: string): boolean {
   if (href.includes('#')) return false;
-  const target = href.replace(/\\/+$/, '') || '/';
+  const target = href.replace(/\/+$/, '') || '/';
   if (target === '/') return path === '/';
   return path === target || path.startsWith(`${target}/`) || (target === '/blog' && path.startsWith('/blog'));
 }
