@@ -44,7 +44,7 @@ const published = post.data.pubDate.toISOString();
 
 const schema = {
   '@context': 'https://schema.org',
-  '@type': 'BlogPosting',
+  '@type': 'TechArticle',
   headline: post.data.title,
   description: post.data.description,
   datePublished: published,
@@ -55,6 +55,8 @@ const schema = {
   image: absoluteUrl(`/og/blog/${post.id}.png`),
   articleSection: category.name,
   keywords: post.data.tags.join(', '),
+  about: post.data.tags.map((tag) => ({ '@type': 'Thing', name: tag })),
+  isPartOf: { '@type': 'Blog', name: SITE.title, url: absoluteUrl('/blog/') },
   wordCount: words,
   inLanguage: 'en',
 };
