@@ -23,7 +23,7 @@ export default defineConfig({
   },
   integrations: [
     sitemap({
-      filter: (page) => !page.includes('/drafts/'),
+      filter: (page) => !page.includes('/drafts/') && !page.includes('/search/'),
     }),
   ],
   vite: {
