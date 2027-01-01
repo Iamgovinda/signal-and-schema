@@ -1,5 +1,5 @@
 ---
-title: "Snowflake Clustering Keys: When to Use Them"
+title: "Snowflake Clustering Keys Explained"
 description: "Learn when Snowflake clustering keys improve query pruning, how to choose columns, and how to weigh maintenance costs."
 
 pubDate: 2026-12-26
