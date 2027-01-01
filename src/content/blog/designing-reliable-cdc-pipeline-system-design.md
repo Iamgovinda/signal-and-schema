@@ -1,5 +1,5 @@
 ---
-title: "Reliable CDC Pipeline Design: Database to Analytics"
+title: "Reliable CDC Pipeline Design"
 description: "Design a reliable CDC pipeline with change capture, ordering, retries, deletes, deduplication, and a trusted analytics layer."
 
 pubDate: 2027-01-01
