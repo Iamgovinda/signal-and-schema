@@ -1,5 +1,5 @@
 ---
-title: "PySpark Join Performance: Fix Shuffle and Data Skew"
+title: "PySpark Join Performance"
 description: "Troubleshoot slow PySpark joins by tuning shuffle partitions, using AQE, handling skewed keys, and choosing broadcast joins."
 
 pubDate: 2026-12-12
