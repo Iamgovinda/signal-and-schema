@@ -559,10 +559,11 @@ main button[data-suggest] { cursor: pointer; }
 .page-masthead .container-page { position: relative; }
 
 
-/* Responsive profile portrait: larger on small screens, balanced with the hero on desktop. */
+/* Responsive hero portrait: compact on phones, balanced beside copy on desktop. */
 .home-hero .profile-visual {
-  width: min(100%, 22rem);
+  width: min(100%, 17rem);
   justify-self: center;
+  min-width: 0;
 }
 .home-hero .profile-portrait {
   display: block;
@@ -572,9 +573,14 @@ main button[data-suggest] { cursor: pointer; }
   object-fit: cover;
   object-position: 50% 38%;
 }
+@media (min-width: 768px) and (max-width: 1023px) {
+  .home-hero .profile-visual {
+    width: min(100%, 18rem);
+  }
+}
 @media (min-width: 1024px) {
   .home-hero .profile-visual {
-    width: min(100%, 27rem);
+    width: clamp(16rem, 22vw, 21rem);
     justify-self: end;
   }
   .home-hero .profile-portrait {
@@ -584,14 +590,13 @@ main button[data-suggest] { cursor: pointer; }
 }
 @media (max-width: 480px) {
   .home-hero .profile-visual {
-    width: min(100%, 22rem);
+    width: min(100%, 16rem);
   }
   .home-hero .profile-portrait {
     aspect-ratio: 4 / 4.8;
     object-position: 50% 36%;
   }
 }
-
 
 /* Mobile navigation is a fixed overlay, never part of the page flow. */
 @media (max-width: 767px) {
