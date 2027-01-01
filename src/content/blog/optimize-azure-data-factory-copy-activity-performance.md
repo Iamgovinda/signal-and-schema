@@ -1,5 +1,5 @@
 ---
-title: "Optimize Azure Data Factory Copy Activity"
+title: "Azure Data Factory Copy Performance"
 description: "Improve Azure Data Factory copy performance with integration runtime sizing, parallel copies, partitioning, and throughput tuning."
 
 pubDate: 2026-12-24
