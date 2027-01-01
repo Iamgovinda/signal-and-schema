@@ -1,7 +1,7 @@
 ---
-title: Demystifying Apache Spark Structured Streaming Checkpoints
-description: Learn how Apache Spark Structured Streaming checkpoints manage state, metadata, and fault tolerance in production
-  pipelines.
+title: "Spark Structured Streaming Checkpoints: State and Recovery"
+description: "Understand how Spark Structured Streaming checkpoints store state and metadata, recover after failures, and keep streaming pipelines reliable."
+
 pubDate: 2026-12-13
 publishedAt: 2026-12-13T12:36:51Z
 category: Apache Spark & PySpark
