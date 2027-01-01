@@ -1,7 +1,7 @@
 ---
-title: How do you decide when to use clustering keys in Snowflake?
-description: Learn practical criteria for adding a clustering key to a Snowflake table, see cost trade‑offs, and get a concise
-  example of a well‑chosen key.
+title: "Snowflake Clustering Keys: When to Use Them"
+description: "Learn when Snowflake clustering keys improve query pruning, how to choose columns, and how to weigh maintenance costs."
+
 pubDate: 2026-12-26
 publishedAt: '2026-12-26T13:00:40+00:00'
 category: Snowflake
