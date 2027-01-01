@@ -1,5 +1,5 @@
 ---
-title: "How to Optimize a Slow Spark Job in Databricks"
+title: "Optimize Slow Spark Jobs in Databricks"
 description: "Diagnose slow Spark jobs with the Spark UI, query plans, shuffle metrics, skew analysis, join tuning, and Delta Lake optimization."
 
 pubDate: 2027-01-01
