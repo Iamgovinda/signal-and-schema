@@ -1,14 +1,14 @@
 export const SITE = {
   title: 'Gobinda Jamakatel',
-  tagline: 'Data engineering, software, and the systems around them.',
+  tagline: 'I work on data platforms, backend systems, and the problems around them.',
   description:
-    'Portfolio and engineering notes by Gobinda Prasad Jamakatel, a data and software engineer in Nepal.',
+    'I’m Gobinda Jamakatel, a software and data engineer in Nepal. This is where I share the projects I work on and what I learn along the way.',
   author: {
     name: 'Gobinda Prasad Jamakatel',
     role: 'Software & Data Engineer',
     location: 'Nepal',
     email: 'jamkatelgovinda1@gmail.com',
-    bio: 'I build data platforms and the software around them. I write about pipelines, databases, cloud architecture, and the small decisions that make systems reliable.',
+    bio: 'I work with data platforms and backend software. Here I share what I’m building, what I’m learning, and the things I’ve figured out while working with pipelines, databases, and cloud services.',
     links: {
       github: 'https://github.com/iamgovinda',
       linkedin: 'https://www.linkedin.com/in/gobindajamkatel/',
@@ -46,7 +46,7 @@ export const CATEGORIES: Category[] = [
     name: 'Data Engineering',
     shortName: 'Data Engineering',
     description:
-      'Pipelines, ingestion patterns, orchestration, data quality, and the operational realities of moving data at scale.',
+      'Moving data from one system to another, keeping it accurate, and making sure the pipelines keep running.',
     accent: '#e2571e',
   },
   {
@@ -54,7 +54,7 @@ export const CATEGORIES: Category[] = [
     name: 'Python Programming',
     shortName: 'Python',
     description:
-      'Idiomatic Python, typing, packaging, async patterns, and the standard library details that make code easier to own.',
+      'Python patterns, useful libraries, async code, and ways to keep projects easy to test and maintain.',
     accent: '#2b6cb0',
   },
   {
@@ -62,7 +62,7 @@ export const CATEGORIES: Category[] = [
     name: 'SQL & Database Engineering',
     shortName: 'SQL & Databases',
     description:
-      'Query design, indexing, transactions, execution plans, and database internals explained with working examples.',
+      'SQL queries, indexes, transactions, and execution plans, with examples of what happens inside the database.',
     accent: '#0f766e',
   },
   {
@@ -70,7 +70,7 @@ export const CATEGORIES: Category[] = [
     name: 'Apache Spark & PySpark',
     shortName: 'Spark & PySpark',
     description:
-      'Distributed data processing with Spark: joins, shuffles, partitioning, tuning, and production patterns in PySpark.',
+      'Working with Spark and PySpark, from joins and shuffles to partitioning and tuning jobs that run in production.',
     accent: '#c2410c',
   },
   {
@@ -78,7 +78,7 @@ export const CATEGORIES: Category[] = [
     name: 'Azure Data Engineering',
     shortName: 'Azure Data',
     description:
-      'Azure Data Factory, Synapse, Storage, and the integration patterns that hold a cloud data platform together.',
+      'Using Azure Data Factory, Synapse, and Storage to move and manage data in the cloud.',
     accent: '#0078d4',
   },
   {
@@ -86,7 +86,7 @@ export const CATEGORIES: Category[] = [
     name: 'Azure Databricks',
     shortName: 'Databricks',
     description:
-      'Delta Lake, Unity Catalog, notebooks in production, cluster strategy, and the operational side of Databricks.',
+      'Databricks in practice: Delta Lake, Unity Catalog, job setup, and keeping workloads reliable and affordable.',
     accent: '#b91c1c',
   },
   {
@@ -94,7 +94,7 @@ export const CATEGORIES: Category[] = [
     name: 'Snowflake',
     shortName: 'Snowflake',
     description:
-      'Warehouse design, clustering, streams and tasks, cost control, and performance work in Snowflake.',
+      'Building and maintaining Snowflake warehouses, including data loading, query performance, and cost control.',
     accent: '#0284c7',
   },
   {
@@ -102,7 +102,7 @@ export const CATEGORIES: Category[] = [
     name: 'Data Warehousing & Modeling',
     shortName: 'Warehousing',
     description:
-      'Dimensional modeling, slowly changing dimensions, normalization trade-offs, and designing schemas that age well.',
+      'Designing fact and dimension tables, handling changing records, and choosing a model that works for reporting.',
     accent: '#7c3aed',
   },
   {
@@ -110,7 +110,7 @@ export const CATEGORIES: Category[] = [
     name: 'Apache Airflow',
     shortName: 'Airflow',
     description:
-      'DAG design, idempotent tasks, scheduling, backfills, and running Airflow without waking up at night.',
+      'Building Airflow workflows that are safe to rerun, easy to monitor, and less likely to break overnight.',
     accent: '#0e7490',
   },
   {
@@ -118,7 +118,7 @@ export const CATEGORIES: Category[] = [
     name: 'dbt',
     shortName: 'dbt',
     description:
-      'Analytics engineering with dbt: model contracts, testing, incremental strategies, and project structure.',
+      'Organising dbt projects, testing models, and deciding when incremental models make sense.',
     accent: '#ea580c',
   },
   {
@@ -126,7 +126,7 @@ export const CATEGORIES: Category[] = [
     name: 'AI & LLMs',
     shortName: 'AI & LLMs',
     description:
-      'Applied large language models, prompt and context engineering, evaluation, and building AI features that behave.',
+      'Using language models in real applications, testing their responses, and handling the cases where they get things wrong.',
     accent: '#6d28d9',
   },
   {
@@ -134,7 +134,7 @@ export const CATEGORIES: Category[] = [
     name: 'RAG & Vector Databases',
     shortName: 'RAG & Vectors',
     description:
-      'Retrieval-augmented generation, embeddings, chunking, hybrid search, and vector store selection.',
+      'How RAG works, how to split and retrieve documents, and how to choose a vector database.',
     accent: '#be185d',
   },
   {
@@ -142,7 +142,7 @@ export const CATEGORIES: Category[] = [
     name: 'Software Engineering',
     shortName: 'Software Engineering',
     description:
-      'Testing, refactoring, code review, API design, and the practices that keep a codebase pleasant to change.',
+      'Writing and changing software: API design, testing, code reviews, and refactoring without breaking things.',
     accent: '#1d4ed8',
   },
   {
@@ -150,7 +150,7 @@ export const CATEGORIES: Category[] = [
     name: 'System Design',
     shortName: 'System Design',
     description:
-      'Architecture trade-offs, consistency, queues, caching, and back-of-the-envelope reasoning for real systems.',
+      'Making practical architecture decisions about data flow, queues, caching, reliability, and scale.',
     accent: '#334155',
   },
   {
@@ -158,7 +158,7 @@ export const CATEGORIES: Category[] = [
     name: 'Cloud Computing',
     shortName: 'Cloud',
     description:
-      'Cloud architecture, identity, networking, storage economics, and portability between providers.',
+      'Cloud services, access control, networking, storage costs, and the trade-offs between providers.',
     accent: '#0369a1',
   },
   {
@@ -166,7 +166,7 @@ export const CATEGORIES: Category[] = [
     name: 'DevOps & CI/CD',
     shortName: 'DevOps & CI/CD',
     description:
-      'Pipelines, containers, infrastructure as code, observability, and shipping software without ceremony.',
+      'Automating builds and deployments, working with containers, and knowing when something goes wrong.',
     accent: '#15803d',
   },
   {
@@ -174,7 +174,7 @@ export const CATEGORIES: Category[] = [
     name: 'Learning Journey',
     shortName: 'Learning',
     description:
-      'Field notes from studying, building, and occasionally breaking things — what worked, what did not, and why.',
+      'Things I’ve learned while studying, building projects, fixing bugs, and trying different approaches.',
     accent: '#a16207',
   },
 ];
