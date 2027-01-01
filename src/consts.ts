@@ -23,6 +23,7 @@ export const NAV_LINKS = [
   { href: '/#experience', label: 'Experience' },
   { href: '/#projects', label: 'Projects' },
   { href: '/blog/', label: 'Writing' },
+  { href: 'https://algoviz.gobinda.info.np', label: 'AlgoViz' },
   { href: '/about/', label: 'About' },
 ] as const;
 
