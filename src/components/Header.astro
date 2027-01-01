@@ -6,6 +6,10 @@ import Icon from './Icon.astro';
 const base = import.meta.env.BASE_URL.replace(/\/+$/, '');
 const path = Astro.url.pathname.replace(base, '').replace(/\/+$/, '') || '/';
 
+function getHref(href: string): string {
+  return /^https?:\\/\\//.test(href) ? href : withBase(href);
+}
+
 function isActive(href: string): boolean {
   if (href.includes('#')) return false;
   const target = href.replace(/\/+$/, '') || '/';
@@ -26,7 +30,7 @@ function isActive(href: string): boolean {
 
     <nav class="hidden items-center gap-1 md:flex" aria-label="Main">
       {NAV_LINKS.map((link) => (
-        <a href={withBase(link.href)} class:list={['rounded-md px-3 py-2 text-sm font-medium transition-colors', isActive(link.href) ? 'text-ink' : 'text-muted hover:text-ink']} aria-current={isActive(link.href) ? 'page' : undefined}>{link.label}</a>
+        <a href={getHref(link.href)} class:list={['rounded-md px-3 py-2 text-sm font-medium transition-colors', isActive(link.href) ? 'text-ink' : 'text-muted hover:text-ink']} aria-current={isActive(link.href) ? 'page' : undefined}>{link.label}</a>
       ))}
     </nav>
 
@@ -46,7 +50,7 @@ function isActive(href: string): boolean {
   <div id="mobile-menu" class="hidden md:hidden" aria-hidden="true">
     <nav class="container-page flex flex-col py-3" aria-label="Mobile">
       {NAV_LINKS.map((link) => (
-        <a href={withBase(link.href)} class:list={['mobile-menu-link border-b border-line/70 py-3 text-base font-medium last:border-0', isActive(link.href) ? 'text-accent' : 'text-ink']} aria-current={isActive(link.href) ? 'page' : undefined}>{link.label}</a>
+        <a href={getHref(link.href)} class:list={['mobile-menu-link border-b border-line/70 py-3 text-base font-medium last:border-0', isActive(link.href) ? 'text-accent' : 'text-ink']} aria-current={isActive(link.href) ? 'page' : undefined}>{link.label}</a>
       ))}
       <a href={withBase('/search/')} class="mobile-menu-link py-3 text-base font-medium text-ink">Search</a>
     </nav>
