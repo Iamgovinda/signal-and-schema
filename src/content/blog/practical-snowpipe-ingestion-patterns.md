@@ -1,5 +1,5 @@
 ---
-title: "Snowpipe Ingestion Patterns for Low-Latency Pipelines"
+title: "Snowpipe Ingestion Patterns"
 description: "Compare Snowpipe ingestion patterns and learn how to build reliable, low-latency data loading pipelines in Snowflake."
 
 pubDate: 2026-12-13
