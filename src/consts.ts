@@ -23,7 +23,6 @@ export const NAV_LINKS = [
   { href: '/#experience', label: 'Experience' },
   { href: '/#projects', label: 'Projects' },
   { href: '/blog/', label: 'Writing' },
-  { href: 'https://iamgovinda.github.io/AlgoViz/', label: 'AlgoViz' },
   { href: '/about/', label: 'About' },
 ] as const;
 
