@@ -84,12 +84,22 @@ const projects = [
       <div class="hero-copy">
         <p class="eyebrow">Data / Software / AI <span class="px-1 text-line-strong" aria-hidden="true">·</span> Kathmandu, Nepal</p>
         <h1 class="mt-5 max-w-3xl text-4xl font-semibold leading-[1.08] tracking-[-0.04em] text-ink sm:text-5xl lg:text-[4.25rem]">
-          I build data systems and backend software.
+          Software &amp; Data Engineer.
         </h1>
-        <p class="mt-6 max-w-xl text-base leading-7 text-muted sm:text-lg sm:leading-8">
-          I'm <strong class="font-semibold text-ink">{SITE.author.name}</strong>, a Data Engineer at Leapfrog Technology.
-          I work with data pipelines, databases, and backend services.
+        <p class="mt-4 flex min-h-7 items-center gap-2 text-sm font-medium text-accent sm:text-base" aria-label="Areas of work">
+          <span class="text-muted">Working across</span>
+          <span data-role-rotator class="role-rotator" aria-live="polite">Data Engineering</span>
         </p>
+        <p class="mt-4 max-w-xl text-sm leading-6 text-muted sm:text-base sm:leading-7">
+          I'm <strong class="font-semibold text-ink">{SITE.author.name}</strong>, currently at Leapfrog Technology.
+          I work across data platforms, backend services, and cloud systems.
+        </p>
+        <ul class="mt-5 flex flex-wrap gap-x-4 gap-y-2 text-xs font-medium text-muted sm:text-sm" aria-label="Technical focus">
+          <li>Python &amp; SQL</li>
+          <li>Data Platforms</li>
+          <li>Backend APIs</li>
+          <li>Cloud &amp; AI</li>
+        </ul>
         <div class="mt-8 flex flex-wrap gap-3">
           <a href="#projects" class="btn btn-primary">View selected work <Icon name="arrowRight" size={16} /></a>
           <a href={withBase('/blog/')} class="btn btn-ghost">Read engineering articles</a>
@@ -231,3 +241,51 @@ const projects = [
     </div>
   </section>
 </BaseLayout>
+
+
+<script>
+  const roleElement = document.querySelector<HTMLElement>('[data-role-rotator]');
+  const roles = ['Data Engineering', 'Backend Development', 'Cloud Platforms', 'AI Applications'];
+  let roleIndex = 0;
+
+  if (roleElement && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    window.setInterval(() => {
+      roleElement.classList.add('role-rotator-out');
+      window.setTimeout(() => {
+        roleIndex = (roleIndex + 1) % roles.length;
+        roleElement.textContent = roles[roleIndex];
+        roleElement.classList.remove('role-rotator-out');
+        roleElement.classList.add('role-rotator-in');
+        window.setTimeout(() => roleElement.classList.remove('role-rotator-in'), 280);
+      }, 180);
+    }, 2400);
+  }
+</script>
+
+<style>
+  .role-rotator {
+    display: inline-block;
+    transition: opacity 180ms ease, transform 180ms ease;
+  }
+
+  .role-rotator-out {
+    opacity: 0;
+    transform: translateY(5px);
+  }
+
+  .role-rotator-in {
+    animation: role-enter 280ms ease both;
+  }
+
+  @keyframes role-enter {
+    from { opacity: 0; transform: translateY(-5px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .role-rotator, .role-rotator-in, .role-rotator-out {
+      animation: none;
+      transition: none;
+    }
+  }
+</style>
