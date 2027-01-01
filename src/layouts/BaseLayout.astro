@@ -41,6 +41,16 @@ const personSchema = {
   '@type': 'Person',
   name: SITE.author.name,
   jobTitle: SITE.author.role,
+  description: SITE.author.bio,
+  knowsAbout: [
+    'Data engineering',
+    'Data pipelines and change data capture',
+    'Apache Spark and PySpark',
+    'Databricks and Delta Lake',
+    'SQL and data warehousing',
+    'Cloud data platforms',
+    'Backend software engineering',
+  ],
   url: absoluteUrl('/about/'),
   sameAs: [SITE.author.links.github, SITE.author.links.linkedin],
 };
