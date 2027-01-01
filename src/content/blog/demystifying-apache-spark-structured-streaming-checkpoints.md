@@ -1,5 +1,5 @@
 ---
-title: "Spark Structured Streaming Checkpoints: State and Recovery"
+title: "Spark Streaming Checkpoints Explained"
 description: "Understand how Spark Structured Streaming checkpoints store state and metadata, recover after failures, and keep streaming pipelines reliable."
 
 pubDate: 2026-12-13
