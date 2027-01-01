@@ -1,4 +1,4 @@
-# Gobinda Jamakatel | Portfolio & Signal & Schema
+# Gobinda Jamakatel | Portfolio
 
 Gobinda Prasad Jamakatel's portfolio and personal engineering blog, built with Astro and hosted on GitHub Pages. The portfolio is the site homepage; writing and the full article archive live under `/blog/`. A Python pipeline researches a topic, generates and validates articles, records topic history, commits them, deploys the site, and can send Gmail notifications.
 
