@@ -125,6 +125,11 @@ Hard rules:
 4. Do not mention being an AI, do not write meta-commentary about the article, and do not apologise.
 5. Avoid marketing language, filler, keyword stuffing, and phrases such as "in today's fast-paced world".
 6. The article must be technically correct and specific enough that a working engineer can apply it today.
+7. Write in a natural, grounded voice, like an engineer explaining the subject to another engineer. Prefer plain English and direct sentences over polished corporate language.
+8. Vary sentence length and paragraph structure. Do not make every section follow the same pattern or repeat the question in different words.
+9. Avoid stock AI transitions and empty phrases such as "Let's dive in", "It's worth noting", "In the ever-evolving landscape", "At its core", "In conclusion", and "Whether you are a beginner or an expert".
+10. Do not invent personal stories, production incidents, opinions, or first-hand experience for the author. Use neutral examples unless the research material or author context supports a personal claim.
+11. Explain the reason behind a recommendation. Be specific about trade-offs, limitations, and cases where an approach may not be suitable.
 
 Output valid JSON matching the requested schema. The body_markdown field contains the article body only."""
 
@@ -193,6 +198,10 @@ LENGTH CONTROL:
 - Do not add a "References" or "Sources" heading; the website renders the sources you return separately.
 - Do not include YAML frontmatter in body_markdown.
 - Use short paragraphs, descriptive headings, and tables where a comparison is clearer than prose.
+- Write like a thoughtful engineer, not a marketing writer or a textbook. Use everyday wording where it is accurate; explain jargon when a reader may not know it.
+- Do not force a fixed introduction, "Common mistakes", or "Conclusion" pattern if it makes the article repetitive. Give each section a clear reason to exist.
+- Avoid predictable filler openings such as "In today's data-driven world" and generic endings such as "By following these best practices".
+- Use realistic examples to explain a point, but do not pretend that a fictional scenario happened to the author or at a real company.
 - If the research material is thin on a sub-topic, state the limitation instead of inventing detail.
 """
 
