@@ -1,7 +1,7 @@
 ---
-title: How do you optimize Azure Data Factory copy activity performance for large datasets?
-description: Learn how to optimize Azure Data Factory copy activity performance using integration runtime scaling and parallel
-  execution strategies.
+title: "Optimize Azure Data Factory Copy Activity"
+description: "Improve Azure Data Factory copy performance with integration runtime sizing, parallel copies, partitioning, and throughput tuning."
+
 pubDate: 2026-12-24
 publishedAt: '2026-12-24T13:51:31+00:00'
 category: Azure Data Engineering
