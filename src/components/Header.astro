@@ -3,116 +3,76 @@ import { NAV_LINKS, SITE } from '@/consts';
 import { withBase } from '@/utils/url';
 import Icon from './Icon.astro';
 
-const base = import.meta.env.BASE_URL.replace(/\/+$/, '');
-const path = Astro.url.pathname.replace(base, '').replace(/\/+$/, '') || '/';
+const base = import.meta.env.BASE_URL.replace(/\\/+$/, '');
+const path = Astro.url.pathname.replace(base, '').replace(/\\/+$/, '') || '/';
 
 function isActive(href: string): boolean {
   if (href.includes('#')) return false;
-  const target = href.replace(/\/+$/, '') || '/';
+  const target = href.replace(/\\/+$/, '') || '/';
   if (target === '/') return path === '/';
   return path === target || path.startsWith(`${target}/`) || (target === '/blog' && path.startsWith('/blog'));
 }
 ---
 
-<header class="fixed inset-x-0 top-0 z-50 border-b border-line bg-canvas/85 backdrop-blur-md supports-[backdrop-filter]:bg-canvas/70">
+<header id="site-header" class="fixed inset-x-0 top-0 z-50 border-b border-line bg-canvas/95 backdrop-blur-md supports-[backdrop-filter]:bg-canvas/90">
   <div class="container-page flex h-16 items-center justify-between gap-4">
-    <a href={withBase('/')} class="group flex items-center gap-2.5" aria-label={`${SITE.title} - home`}>
-      <span
-        class="relative grid h-8 w-8 place-items-center rounded-md bg-accent font-mono text-[0.62rem] font-bold tracking-tight text-accent-ink transition-transform group-hover:-rotate-3"
-        aria-hidden="true"
-      >
-        GJ
-      </span>
-      <span class="flex flex-col leading-none">
-        <span class="font-serif text-[1.08rem] font-semibold tracking-tight text-ink">Signal <span class="text-accent">&</span> Schema</span>
-        <span class="mt-0.5 hidden text-[0.625rem] font-medium uppercase tracking-[0.16em] text-muted sm:block">
-          Engineering field notes
-        </span>
+    <a href={withBase('/')} class="group flex min-w-0 items-center gap-2.5" aria-label={`${SITE.title} - home`}>
+      <span class="relative grid h-8 w-8 shrink-0 place-items-center rounded-md bg-accent font-mono text-[0.62rem] font-bold tracking-tight text-accent-ink transition-transform group-hover:-rotate-3" aria-hidden="true">GJ</span>
+      <span class="flex min-w-0 flex-col leading-none">
+        <span class="whitespace-nowrap font-serif text-[1.08rem] font-semibold tracking-tight text-ink">Signal <span class="text-accent">&</span> Schema</span>
+        <span class="mt-0.5 hidden text-[0.625rem] font-medium uppercase tracking-[0.16em] text-muted sm:block">Engineering field notes</span>
       </span>
     </a>
 
     <nav class="hidden items-center gap-1 md:flex" aria-label="Main">
-      {
-        NAV_LINKS.map((link) => (
-          <a
-            href={withBase(link.href)}
-            class:list={[
-              'rounded-md px-3 py-2 text-sm font-medium transition-colors',
-              isActive(link.href) ? 'text-ink' : 'text-muted hover:text-ink',
-            ]}
-            aria-current={isActive(link.href) ? 'page' : undefined}
-          >
-            {link.label}
-          </a>
-        ))
-      }
+      {NAV_LINKS.map((link) => (
+        <a href={withBase(link.href)} class:list={['rounded-md px-3 py-2 text-sm font-medium transition-colors', isActive(link.href) ? 'text-ink' : 'text-muted hover:text-ink']} aria-current={isActive(link.href) ? 'page' : undefined}>{link.label}</a>
+      ))}
     </nav>
 
-    <div class="flex items-center gap-1">
-      <a
-        href={withBase('/search/')}
-        class="grid h-9 w-9 place-items-center rounded-md text-muted transition-colors hover:bg-surface-2 hover:text-ink"
-        aria-label="Search articles"
-      >
-        <Icon name="search" size={18} />
-      </a>
-      <button
-        type="button"
-        data-theme-toggle
-        class="grid h-9 w-9 place-items-center rounded-md text-muted transition-colors hover:bg-surface-2 hover:text-ink"
-        aria-label="Toggle dark mode"
-        title="Toggle dark mode"
-      >
+    <div class="flex shrink-0 items-center gap-1">
+      <a href={withBase('/search/')} class="grid h-9 w-9 place-items-center rounded-md text-muted transition-colors hover:bg-surface-2 hover:text-ink" aria-label="Search articles"><Icon name="search" size={18} /></a>
+      <button type="button" data-theme-toggle class="grid h-9 w-9 place-items-center rounded-md text-muted transition-colors hover:bg-surface-2 hover:text-ink" aria-label="Switch to light theme" title="Switch theme">
         <span class="dark:hidden"><Icon name="moon" size={18} /></span>
         <span class="hidden dark:block"><Icon name="sun" size={18} /></span>
       </button>
-      <button
-        type="button"
-        id="menu-toggle"
-        class="grid h-9 w-9 place-items-center rounded-md text-muted transition-colors hover:bg-surface-2 hover:text-ink md:hidden"
-        aria-label="Open menu"
-        aria-expanded="false"
-        aria-controls="mobile-menu"
-      >
+      <button type="button" id="menu-toggle" class="grid h-9 w-9 place-items-center rounded-md text-muted transition-colors hover:bg-surface-2 hover:text-ink md:hidden" aria-label="Open menu" aria-expanded="false" aria-controls="mobile-menu">
         <span data-menu-open><Icon name="menu" size={19} /></span>
         <span data-menu-close class="hidden"><Icon name="close" size={19} /></span>
       </button>
     </div>
   </div>
 
-  <div id="mobile-menu" class="hidden border-t border-line bg-canvas md:hidden">
+  <div id="mobile-menu" class="hidden md:hidden" aria-hidden="true">
     <nav class="container-page flex flex-col py-3" aria-label="Mobile">
-      {
-        NAV_LINKS.map((link) => (
-          <a
-            href={withBase(link.href)}
-            class="border-b border-line/70 py-3 text-[0.95rem] font-medium text-ink last:border-0"
-            aria-current={isActive(link.href) ? 'page' : undefined}
-          >
-            {link.label}
-          </a>
-        ))
-      }
-      <a href={withBase('/search/')} class="py-3 text-[0.95rem] font-medium text-ink">Search</a>
+      {NAV_LINKS.map((link) => (
+        <a href={withBase(link.href)} class:list={['mobile-menu-link border-b border-line/70 py-3 text-base font-medium last:border-0', isActive(link.href) ? 'text-accent' : 'text-ink']} aria-current={isActive(link.href) ? 'page' : undefined}>{link.label}</a>
+      ))}
+      <a href={withBase('/search/')} class="mobile-menu-link py-3 text-base font-medium text-ink">Search</a>
     </nav>
   </div>
 </header>
 
 <script>
   const root = document.documentElement;
+  const themeButtons = document.querySelectorAll<HTMLButtonElement>('[data-theme-toggle]');
+
+  function syncThemeButton() {
+    const dark = root.classList.contains('dark');
+    themeButtons.forEach((button) => {
+      button.setAttribute('aria-label', dark ? 'Switch to light theme' : 'Switch to dark theme');
+      button.setAttribute('title', dark ? 'Switch to light theme' : 'Switch to dark theme');
+    });
+  }
 
   function setTheme(dark: boolean) {
     root.classList.toggle('dark', dark);
-    try {
-      localStorage.setItem('theme', dark ? 'dark' : 'light');
-    } catch {
-      /* private mode */
-    }
+    try { localStorage.setItem('theme', dark ? 'dark' : 'light'); } catch { /* private mode */ }
+    syncThemeButton();
   }
 
-  document.querySelectorAll<HTMLButtonElement>('[data-theme-toggle]').forEach((button) => {
-    button.addEventListener('click', () => setTheme(!root.classList.contains('dark')));
-  });
+  syncThemeButton();
+  themeButtons.forEach((button) => button.addEventListener('click', () => setTheme(!root.classList.contains('dark'))));
 
   const toggle = document.getElementById('menu-toggle');
   const menu = document.getElementById('mobile-menu');
@@ -122,15 +82,16 @@ function isActive(href: string): boolean {
   function setMenu(open: boolean) {
     if (!toggle || !menu) return;
     menu.classList.toggle('hidden', !open);
+    menu.setAttribute('aria-hidden', String(!open));
     toggle.setAttribute('aria-expanded', String(open));
     toggle.setAttribute('aria-label', open ? 'Close menu' : 'Open menu');
     openIcon?.classList.toggle('hidden', open);
     closeIcon?.classList.toggle('hidden', !open);
+    document.body.style.overflow = open ? 'hidden' : '';
   }
 
   toggle?.addEventListener('click', () => setMenu(menu?.classList.contains('hidden') ?? false));
   menu?.querySelectorAll('a').forEach((link) => link.addEventListener('click', () => setMenu(false)));
-  document.addEventListener('keydown', (event) => {
-    if (event.key === 'Escape') setMenu(false);
-  });
+  document.addEventListener('keydown', (event) => { if (event.key === 'Escape') setMenu(false); });
+  window.addEventListener('resize', () => { if (window.innerWidth >= 768) setMenu(false); });
 </script>
